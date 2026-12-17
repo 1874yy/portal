@@ -998,6 +998,23 @@
       color: var(--soft);
       font-variant-numeric: tabular-nums;
     }
+    .canvas-size-editor {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.8rem;
+      margin-bottom: 0.75rem; padding: 0.55rem 0.65rem;
+      border: 1px solid #eef2f7; border-radius: 10px; background: #f8fafc;
+    }
+    .canvas-size-editor label { font-size: 0.68rem; font-weight: 500; color: #64748b; }
+    .canvas-size-preset, .canvas-size-custom { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+    .canvas-size-editor select {
+      max-width: 190px; padding: 0.38rem 0.5rem; border: 1px solid #dbe3ee; border-radius: 8px;
+      background: #fff; font-size: 0.74rem; color: #334155;
+    }
+    .canvas-size-editor input[type="number"] {
+      width: 78px; padding: 0.38rem 0.45rem; border: 1px solid #dbe3ee; border-radius: 8px;
+      background: #fff; font-size: 0.74rem; color: #334155; text-align: center;
+    }
+    .canvas-size-editor .btn-small { margin-top: 0; }
+    .canvas-size-editor .mini-note { flex-basis: 100%; margin: 0; font-size: 0.64rem; }
     .preview-panel .preview-container {
       width: 100%;
       max-width: 100%;
@@ -1671,6 +1688,35 @@
             <span class="canvas-size" id="canvasSizeLabel">1500 × 1500</span>
           </div>
 
+          <div class="canvas-size-editor">
+            <div class="canvas-size-preset">
+              <label for="canvasSizePreset">画布尺寸</label>
+              <select id="canvasSizePreset">
+                <option value="auto" selected>自动（跟随背景图）</option>
+                <option value="1500x1500">1:1 · 1500 × 1500</option>
+                <option value="1080x1080">1:1 · 1080 × 1080</option>
+                <option value="2000x2000">1:1 · 2000 × 2000</option>
+                <option value="1080x1440">3:4 · 1080 × 1440</option>
+                <option value="1125x1500">3:4 · 1125 × 1500</option>
+                <option value="1500x1125">4:3 · 1500 × 1125</option>
+                <option value="1080x1350">4:5 · 1080 × 1350</option>
+                <option value="1500x844">16:9 · 1500 × 844</option>
+                <option value="844x1500">9:16 · 844 × 1500</option>
+                <option value="1080x1920">9:16 · 1080 × 1920</option>
+                <option value="custom">自定义</option>
+              </select>
+            </div>
+            <div class="canvas-size-custom">
+              <label for="canvasWidthInput">宽</label>
+              <input type="number" id="canvasWidthInput" min="200" max="3000" step="1" value="1500" inputmode="numeric">
+              <span>×</span>
+              <label for="canvasHeightInput">高</label>
+              <input type="number" id="canvasHeightInput" min="200" max="3000" step="1" value="1500" inputmode="numeric">
+              <button type="button" class="btn-small" id="applyCanvasSizeBtn">应用</button>
+            </div>
+            <p class="mini-note">宽高支持 200–3000px；原尺寸下载与画布一致，压缩分享会缩小到 1200px 以内。</p>
+          </div>
+
           <div class="preview-container">
             <div class="preview-canvas-wrap" id="previewCanvasWrap">
               <canvas id="mainPreviewCanvas"></canvas>
@@ -1824,6 +1870,10 @@
       const previewCanvasWrap = document.getElementById('previewCanvasWrap');
       const mainCanvas = document.getElementById('mainPreviewCanvas');
       const canvasSizeLabel = document.getElementById('canvasSizeLabel');
+      const canvasSizePreset = document.getElementById('canvasSizePreset');
+      const canvasWidthInput = document.getElementById('canvasWidthInput');
+      const canvasHeightInput = document.getElementById('canvasHeightInput');
+      const applyCanvasSizeBtn = document.getElementById('applyCanvasSizeBtn');
       const ctxMain = mainCanvas.getContext('2d');
 
       const commercialSelect = document.getElementById('commercialSelect');
@@ -1970,6 +2020,8 @@
       const PREVIEW_SIZE = 1500; 
       mainCanvas.width = PREVIEW_SIZE;
       mainCanvas.height = PREVIEW_SIZE;
+      let customCanvasWidth = 0;
+      let customCanvasHeight = 0;
       const BASE_SIZE = 500; 
 
       // --- 初始化与辅助函数 ---
@@ -2797,11 +2849,33 @@
 
       // --- Canvas 核心渲染 ---
       // 画布跟随背景图比例；限制在 1:2 ~ 2:1，避免极端长图/宽图把文字挤没
+      function applyCanvasDimensions(width, height, presetValue) {
+        const w = Number(width);
+        const h = Number(height);
+        if (!Number.isInteger(w) || !Number.isInteger(h) || w < 200 || w > 3000 || h < 200 || h > 3000) {
+          showToast('画布宽高需为 200–3000 的整数');
+          canvasWidthInput.value = customCanvasWidth || mainCanvas.width;
+          canvasHeightInput.value = customCanvasHeight || mainCanvas.height;
+          return false;
+        }
+        customCanvasWidth = w;
+        customCanvasHeight = h;
+        canvasWidthInput.value = w;
+        canvasHeightInput.value = h;
+        if (presetValue) canvasSizePreset.value = presetValue;
+        drawPreviewCanvas();
+        showToast(`画布尺寸已设为 ${w} × ${h}`);
+        return true;
+      }
+
       function syncCanvasSizeToBackground() {
         let targetW = PREVIEW_SIZE;
         let targetH = PREVIEW_SIZE;
 
-        if (useBgImage && imgLoaded && img.width > 0 && img.height > 0) {
+        if (customCanvasWidth > 0 && customCanvasHeight > 0) {
+          targetW = customCanvasWidth;
+          targetH = customCanvasHeight;
+        } else if (useBgImage && imgLoaded && img.width > 0 && img.height > 0) {
           const ratio = Math.max(0.5, Math.min(2, img.width / img.height));
           if (ratio >= 1) {
             targetW = PREVIEW_SIZE;
@@ -3101,10 +3175,10 @@
         ctxMain.textBaseline = 'middle';
         ctxMain.fillText(tagText, width / 2, tagY + tagH / 2, tagTextMaxWidth);
 
-        if (useBgImage && imgLoaded && img.width && img.height) {
-          previewCanvasWrap.style.aspectRatio = `${mainCanvas.width} / ${mainCanvas.height}`;
-        } else {
-          previewCanvasWrap.style.aspectRatio = '1 / 1';
+        previewCanvasWrap.style.aspectRatio = `${mainCanvas.width} / ${mainCanvas.height}`;
+        if (canvasSizePreset && canvasSizePreset.value === 'auto') {
+          canvasWidthInput.value = mainCanvas.width;
+          canvasHeightInput.value = mainCanvas.height;
         }
       }
 
@@ -3545,6 +3619,36 @@
 
       downloadSquareBtn.addEventListener('click', function() { downloadImage(false, this); });
       downloadRoundBtn.addEventListener('click', function() { downloadImage(true, this); });
+
+      canvasSizePreset.addEventListener('change', function() {
+        if (this.value === 'auto') {
+          customCanvasWidth = 0;
+          customCanvasHeight = 0;
+          drawPreviewCanvas().then(function() {
+            canvasWidthInput.value = mainCanvas.width;
+            canvasHeightInput.value = mainCanvas.height;
+          });
+        } else if (this.value === 'custom') {
+          canvasWidthInput.focus();
+        } else {
+          const parts = this.value.split('x').map(Number);
+          applyCanvasDimensions(parts[0], parts[1], this.value);
+        }
+      });
+
+      applyCanvasSizeBtn.addEventListener('click', function() {
+        applyCanvasDimensions(canvasWidthInput.value, canvasHeightInput.value, 'custom');
+      });
+
+      [canvasWidthInput, canvasHeightInput].forEach(function(input) {
+        input.addEventListener('input', function() { canvasSizePreset.value = 'custom'; });
+        input.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            applyCanvasSizeBtn.click();
+          }
+        });
+      });
 
       downloadImageFileBtn.addEventListener('click', function() {
         if (!mobileSaveUrl) return;
@@ -4230,6 +4334,9 @@
           bgSourcePrefixMode: bgSourcePrefixMode.value,
           bgSourcePrefix: bgSourcePrefixInput.value,
           customNote: customNoteInput.value,
+          canvasWidth: customCanvasWidth || null,
+          canvasHeight: customCanvasHeight || null,
+          canvasSizePreset: canvasSizePreset.value,
           useBgImage: useBgImage,
           uploadedBgImageUrl: uploadedBgImageUrl,
           activeGradient: activeGradient,
@@ -4318,6 +4425,23 @@
           if (settings.bgSourcePrefixMode) bgSourcePrefixMode.value = settings.bgSourcePrefixMode;
           if (settings.bgSourcePrefix) bgSourcePrefixInput.value = settings.bgSourcePrefix;
           if (settings.customNote) customNoteInput.value = settings.customNote;
+          if (settings.canvasWidth && settings.canvasHeight) {
+            const loadedW = parseInt(settings.canvasWidth, 10);
+            const loadedH = parseInt(settings.canvasHeight, 10);
+            if (loadedW >= 200 && loadedW <= 3000 && loadedH >= 200 && loadedH <= 3000) {
+              customCanvasWidth = loadedW;
+              customCanvasHeight = loadedH;
+              canvasWidthInput.value = loadedW;
+              canvasHeightInput.value = loadedH;
+              const savedPreset = settings.canvasSizePreset || 'custom';
+              const presetExists = Array.from(canvasSizePreset.options).some(function(option) { return option.value === savedPreset; });
+              canvasSizePreset.value = presetExists ? savedPreset : 'custom';
+            }
+          } else {
+            customCanvasWidth = 0;
+            customCanvasHeight = 0;
+            canvasSizePreset.value = 'auto';
+          }
           updateBgPrefixCustomField();
           
           if (settings.customColors) {
