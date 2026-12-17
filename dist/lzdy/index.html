@@ -1,0 +1,2362 @@
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>兰舟渡月</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600&amp;family=Noto+Serif+TC:wght@400;600;700&amp;family=Zhi+Mang+Xing&amp;display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #141416; 
+    --ink: #f2f2f2;
+    --muted: rgba(242, 242, 242, 0.5);
+    --seal: #a8372c;
+    --gold: #b08d58;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Serif SC", serif;
+    height: 100vh;
+    overflow: hidden;
+    background-image: 
+      radial-gradient(ellipse at 20% 10%, rgba(255, 255, 255, 0.05) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(255, 255, 255, 0.04) 0%, transparent 60%),
+      radial-gradient(circle at center, transparent 30%, rgba(0, 0, 0, 0.4) 100%);
+    background-attachment: fixed;
+  }
+
+  .page { opacity: 0; visibility: hidden; transition: opacity 0.8s ease, visibility 0.8s; position: absolute; inset: 0; overflow-y: auto; }
+  .page.active { opacity: 1; visibility: visible; }
+
+  /* 封面动画 */
+  .cover-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+  .moon-glow { position: absolute; width: 80vh; height: 80vh; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 60%); opacity: 0; animation: glowFadeIn 3s ease-out forwards; z-index: 1; pointer-events: none; }
+  @keyframes glowFadeIn { 0% { opacity: 0; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1.1); } }
+
+  .verse-text { position: absolute; top: 12vh; left: 2vw; writing-mode: vertical-rl; font-size: 1rem; letter-spacing: 0.4em; color: var(--muted); line-height: 2.2; border-right: 1px solid rgba(255,255,255,0.1); padding-right: 1rem; z-index: 11; opacity: 0; animation: textFadeIn 1.5s ease 2.2s forwards; }
+  .verse-text::after { content: "兰舟催发 · 渡月而行"; font-size: 0.75rem; color: rgba(242, 242, 242, 0.3); margin-top: 1.5rem; display: block; }
+
+  .art-wrapper { position: relative; display: flex; justify-content: center; align-items: center; z-index: 5; }
+  .main-title-img { height: 95vh; max-height: 1100px; width: auto; object-fit: contain; opacity: 0; filter: invert(1) drop-shadow(0 0 20px rgba(255,255,255,0.12)) blur(15px); transform: scale(1.05) translateY(30px); animation: inkSpread 2.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.5s forwards; user-select: none; pointer-events: none; }
+  @keyframes inkSpread { 0% { opacity: 0; filter: invert(1) drop-shadow(0 0 20px rgba(255,255,255,0.12)) blur(15px); transform: scale(1.05) translateY(30px); } 100% { opacity: 1; filter: invert(1) drop-shadow(0 0 20px rgba(255,255,255,0.12)) blur(0px); transform: scale(1) translateY(0); } }
+
+  .bottom-left-wrap { position: absolute; bottom: 8vh; left: 3vw; z-index: 11; display: flex; flex-direction: column; align-items: flex-start; gap: 1.2rem; opacity: 0; animation: textFadeIn 1.5s ease 2s forwards; }
+  @keyframes textFadeIn { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
+
+  .seal { background-color: var(--seal); color: #fff; writing-mode: vertical-rl; padding: 0.5rem 0.4rem; font-family: "Noto Serif TC", serif; font-size: 0.9rem; font-weight: 600; letter-spacing: 0.2em; border-radius: 2px; box-shadow: 0 4px 15px rgba(168, 55, 44, 0.5); }
+  .bottom-verse { display: flex; flex-direction: column; gap: 0.3rem; }
+  .bottom-verse .label { font-size: 0.75rem; letter-spacing: 0.3em; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+  .bottom-verse .label::after { content: ""; display: block; width: 40px; height: 1px; background: var(--muted); }
+  .bottom-verse .text { font-size: 1.1rem; letter-spacing: 0.2em; color: var(--ink); }
+
+  .enter-hint { position: absolute; bottom: 4vh; right: 2vw; font-size: 0.75rem; letter-spacing: 0.5em; color: var(--muted); opacity: 0; animation: textFadeIn 1.5s ease 2.5s forwards, pulse 2s infinite 3s; z-index: 10; }
+  @keyframes pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+  /* 主站 */
+  .main-site { padding: 4vw; display: flex; flex-direction: column; }
+  .main-site::-webkit-scrollbar { width: 6px; }
+  .main-site::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); }
+  .site-header { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 2rem; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 4rem; }
+  .site-header .brand-wrap { display: flex; flex-direction: column; gap: 0.6rem; position: relative; }
+  .site-header .brand { font-family: "Noto Serif TC", serif; font-size: 3.2rem; font-weight: 700; letter-spacing: 0.25em; line-height: 1.15; color: #f2f2f2; text-shadow: 0 0 20px rgba(255,255,255,0.08); }
+  .back-home-btn { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: var(--muted); text-decoration: none; cursor: pointer; transition: color 0.3s; margin-top: 0.5rem; width: fit-content; }
+  .back-home-btn:hover { color: var(--gold); }
+  .back-home-btn::before { content: "←"; font-size: 1rem; }
+  .site-header .brand-line { display: flex; align-items: center; gap: 0.8rem; }
+  .site-header .brand-line::before { content: ""; width: 28px; height: 1px; background: var(--seal); }
+  .site-header .brand-line span { font-size: 0.65rem; letter-spacing: 0.35em; color: var(--muted); text-transform: uppercase; }
+  .site-header .status { font-size: 0.8rem; color: var(--muted); letter-spacing: 0.2em; }
+  
+  .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2rem; max-width: 1200px; margin: 0 auto 4rem auto; }
+  .card { position: relative; border: 1px solid rgba(255,255,255,0.1); background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(8px); padding: 2.5rem 2rem; text-decoration: none; color: var(--ink); overflow: hidden; transition: all 0.5s ease; display: flex; flex-direction: column; justify-content: center; }
+  .card::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at top right, rgba(255,255,255,0.1) 0%, transparent 60%); opacity: 0; transition: opacity 0.5s ease; }
+  .card:hover { border-color: rgba(176, 141, 88, 0.5); background: rgba(255, 255, 255, 0.05); transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+  .card:hover::before { opacity: 1; }
+  .card-num { position: absolute; top: 1rem; right: 1.5rem; font-family: "Noto Serif TC", serif; font-size: 3rem; color: rgba(255,255,255,0.06); transition: color 0.5s; pointer-events: none; font-weight: 700;}
+  .card:hover .card-num { color: rgba(176, 141, 88, 0.3); }
+  .card-title { font-family: "Noto Serif TC", serif; font-size: 1.5rem; font-weight: 700; letter-spacing: 0.15em; margin-bottom: 0.8rem; position: relative; z-index: 1; }
+  .card-desc { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; position: relative; z-index: 1; }
+  .card-seal { position: absolute; bottom: 1.5rem; right: 1.5rem; width: 12px; height: 12px; background: var(--seal); border-radius: 1px; opacity: 0; transform: scale(0.5); transition: all 0.5s; }
+  .card:hover .card-seal { opacity: 1; transform: scale(1); }
+  .site-footer { text-align: center; font-size: 0.75rem; color: var(--muted); letter-spacing: 0.2em; padding-bottom: 2rem; }
+
+  /* 子页面 */
+  .sub-page { padding: 3rem 5vw; display: flex; flex-direction: column; }
+  .sub-nav { display: flex; align-items: center; justify-content: space-between; padding-bottom: 2rem; border-bottom: 1px solid rgba(255,255,255,0.05); margin-bottom: 3rem; }
+  .page-title { font-family: "Noto Serif TC", serif; font-size: 2.8rem; letter-spacing: 0.3em; font-weight: 700; }
+  .sub-content { max-width: 1000px; margin: 0 auto; width: 100%; text-align: center; }
+  .intro-text { font-size: 0.95rem; letter-spacing: 0.2em; color: var(--muted); margin-bottom: 3rem; line-height: 2; }
+  
+  /* 通用价目板 */
+  .price-board { max-width: 900px; margin: 0 auto; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); backdrop-filter: blur(10px); padding: 3rem 4rem; text-align: left; }
+  .tabs-nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; }
+  .tab-btn { background: transparent; border: 1px solid rgba(255,255,255,0.15); color: var(--muted); padding: 0.6rem 1.5rem; font-family: "Noto Serif SC", serif; font-size: 0.95rem; letter-spacing: 0.1em; cursor: pointer; transition: all 0.3s; border-radius: 2px; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+  .tab-btn:hover { border-color: rgba(255,255,255,0.4); color: var(--ink); }
+  .tab-btn.active { background: var(--seal); border-color: var(--seal); color: #fff; box-shadow: 0 4px 15px rgba(166, 58, 46, 0.4); }
+  .tab-btn .tab-money { font-size: 0.75rem; color: var(--gold); font-family: "Noto Serif TC", serif; font-weight: 600; letter-spacing: 0; }
+  .tab-btn.active .tab-money { color: #fff; opacity: 0.9; }
+  .tab-btn.screenshot-btn { border-color: var(--gold); color: var(--gold); }
+  .tab-btn.screenshot-btn:hover { background: rgba(176,141,88,0.1); }
+  .tab-panel { display: none; animation: fadeIn 0.5s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* 列表网格 */
+  .price-list { list-style: none; display: flex; flex-direction: column; gap: 1.2rem; }
+  .price-list li { display: flex; justify-content: space-between; align-items: flex-end; font-size: 1.05rem; letter-spacing: 0.1em; }
+  .price-list li::before { content: ""; flex-grow: 1; border-bottom: 1px dotted rgba(255,255,255,0.15); margin: 0 1rem 0.3rem 1rem; }
+  .price-list .item-name { color: var(--ink); order: -1; white-space: nowrap; }
+  .price-list .item-price { color: var(--gold); font-family: "Noto Serif TC", serif; font-weight: 600; white-space: nowrap; }
+
+  .door-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.8rem; margin-top: 1rem; }
+  .door-item { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 1rem; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 2px; font-size: 0.95rem; letter-spacing: 0.05em; transition: border-color 0.3s; }
+  .door-item:hover { border-color: rgba(176,141,88,0.3); }
+  .door-item .name { color: var(--ink); }
+  .door-item .price { color: var(--gold); font-family: "Noto Serif TC", serif; font-weight: 600; }
+
+  .car-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.5rem; margin-top: 1rem; }
+  .car-item { display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0.8rem; background: rgba(255,255,255,0.015); border: 1px solid rgba(255,255,255,0.03); border-radius: 2px; font-size: 0.85rem; }
+  .car-item:hover { background: rgba(255,255,255,0.04); }
+  .car-item .name { color: var(--ink); width: 50px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .car-item .desc { color: var(--muted); flex-grow: 1; margin: 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; }
+  .car-item .price { color: var(--gold); font-family: "Noto Serif TC", serif; font-weight: 600; width: 45px; text-align: right; flex-shrink: 0; }
+
+  .section-note { margin-top: 1.5rem; font-size: 0.8rem; color: var(--muted); letter-spacing: 0.1em; line-height: 1.8; text-align: left; }
+  .account-info { display: flex; justify-content: center; flex-wrap: wrap; gap: 2rem; margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px dashed rgba(255,255,255,0.1); font-size: 1rem; letter-spacing: 0.1em; }
+  .account-info span { color: var(--muted); }
+  .account-info strong { color: var(--gold); font-family: "Noto Serif TC", serif; font-size: 1.2rem; margin-left: 0.5rem; font-weight: 600; }
+  .total-amount-wrap { text-align: center; margin-bottom: 2rem; font-size: 0.95rem; color: var(--muted); letter-spacing: 0.1em; display: flex; flex-direction: column; gap: 0.4rem; align-items: center; justify-content: center; }
+  .total-amount-wrap .total-num { font-family: "Noto Serif TC", serif; font-size: 1.4rem; font-weight: 600; color: var(--ink); margin-left: 0.5rem; }
+  .total-amount-wrap .total-note { font-size: 0.75rem; color: rgba(242, 242, 242, 0.35); letter-spacing: 0.05em; margin-top: 0.2rem; }
+
+  .pre-store-divider { text-align: center; color: rgba(255,255,255,0.2); margin: 2.5rem 0; letter-spacing: 0.5em; font-size: 0.85rem; }
+  .pre-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+  .pre-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08); padding: 1.5rem; text-align: center; transition: border-color 0.3s; display: flex; flex-direction: column; gap: 0.5rem; align-items: center; justify-content: center; }
+  .pre-card:hover { border-color: rgba(176,141,88,0.4); }
+  .pre-card .amount { font-size: 1.2rem; color: var(--ink); letter-spacing: 0.1em; }
+  .pre-card .bonus { font-size: 1.1rem; color: var(--gold); font-family: "Noto Serif TC", serif; font-weight: 700; }
+  .pre-card .old-bonus { font-size: 0.75rem; color: var(--muted); text-decoration: line-through; }
+  .pre-card.special { grid-column: span 2; border-color: rgba(166,58,46,0.3); }
+
+  .job-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 2rem; display: flex; gap: 2rem; justify-content: center; }
+  .job-section-title { font-size: 1.05rem; color: var(--seal); letter-spacing: 0.2em; margin: 2rem 0 1rem 0; padding-bottom: 0.5rem; border-bottom: 1px dashed rgba(166, 58, 46, 0.3); display: inline-block; }
+  .job-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .job-item { padding: 1rem; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 2px; display: flex; flex-direction: column; gap: 0.5rem; }
+  .job-item:hover { border-color: rgba(176,141,88,0.3); }
+  .job-item .name { color: var(--ink); font-size: 0.95rem; font-weight: 600; }
+  .job-item .note { color: var(--muted); font-size: 0.8rem; }
+  .job-item.runaway { border-color: rgba(166,58,46,0.4); background: rgba(166,58,46,0.05); }
+  .job-item.runaway .name { color: var(--muted); text-decoration: line-through; }
+  .job-item.runaway .note { color: var(--seal); font-weight: bold; }
+
+  /* 板写区专属：图片网格与按钮 */
+  .image-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1.2rem;
+    margin-bottom: 2rem;
+  }
+  
+  .image-grid .example-img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    transition: transform 0.3s ease, border-color 0.3s;
+    cursor: zoom-in;
+  }
+  .image-grid .example-img:hover {
+    transform: translateY(-4px) scale(1.02);
+    border-color: var(--gold);
+  }
+
+  /* 素材贩售专属：带名字的卡片网格 */
+  .material-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .material-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 4px;
+    padding: 0.8rem;
+    text-align: center;
+    transition: all 0.3s;
+  }
+  .material-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-4px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+  }
+  .material-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: contain;
+    background: rgba(0,0,0,0.2);
+    border-radius: 2px;
+    margin-bottom: 0.8rem;
+    cursor: zoom-in;
+  }
+  .material-card .m-name {
+    font-size: 0.95rem;
+    color: var(--ink);
+    letter-spacing: 0.1em;
+    font-weight: 600;
+  }
+
+  /* ================= 按钮高级美化 ================= */
+  .action-btns {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    margin-top: 2.5rem;
+  }
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.7rem 2rem;
+    background: rgba(255, 255, 255, 0.05); /* 极简磨砂玻璃底 */
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.95rem;
+    letter-spacing: 0.15em;
+    border-radius: 2px;
+    transition: all 0.4s ease;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    font-family: "Noto Serif SC", serif;
+  }
+  .action-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.4);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  }
+
+  /* 次要按钮（登记） - 黑底白边 */
+  .action-btn.secondary {
+    background: transparent;
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  .action-btn.secondary:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  
+  /* QQ 按钮特殊颜色 */
+  .action-btn.qq {
+    border-color: rgba(18, 183, 245, 0.4);
+    color: #12B7F5;
+  }
+  .action-btn.qq:hover {
+    background: #12B7F5;
+    border-color: #12B7F5;
+    color: var(--bg);
+  }
+
+  /* 强制取消特定位置按钮的换行 */
+  .btn-row {
+    display: flex;
+    flex-wrap: nowrap !important;
+    justify-content: center;
+    gap: 1.2rem;
+    margin-top: 0;
+    width: 100%;
+  }
+
+  /* ================= 折叠说明区域（现仅用于包裹内容，不再有折叠逻辑） ================= */
+  .guide-collapse-wrapper {
+    margin-top: 0;
+    margin-bottom: 2rem;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 4px;
+    text-align: left;
+  }
+  .guide-content {
+    padding: 1.5rem;
+  }
+  
+  /* 折叠内容内部排版 */
+  .guide-item { margin-bottom: 1rem; }
+  .guide-item:last-child { margin-bottom: 0; }
+  .guide-title { font-size: 0.95rem; color: var(--ink); font-weight: 600; display: flex; align-items: center; gap: 10px; margin-bottom: 0.5rem;}
+  .guide-btn-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.8rem;
+    color: var(--gold);
+    background: transparent;
+    border: 1px solid var(--gold);
+    padding: 0.3rem 0.8rem;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: "Noto Serif SC", serif;
+  }
+  .guide-btn-link:hover { background: rgba(176, 141, 88, 0.1); }
+  .guide-text { font-size: 0.85rem; color: var(--muted); line-height: 1.8; }
+
+  /* 图片预览弹窗 (Lightbox) 及 Toast */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(10, 10, 12, 0.9); backdrop-filter: blur(8px);
+    z-index: 9999; display: flex; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0.4s;
+  }
+  .modal-overlay.active { opacity: 1; visibility: visible; }
+  .modal-content {
+    background: var(--bg); border: 1px solid rgba(255,255,255,0.1);
+    padding: 1rem; border-radius: 4px; box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+    transform: scale(0.95); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    max-width: 90vw; text-align: center;
+  }
+  .modal-overlay.active .modal-content { transform: scale(1); }
+  .modal-content img { max-width: 100%; max-height: 75vh; border-radius: 2px; display: block; }
+  .modal-content .modal-hint { margin-top: 1rem; font-size: 0.85rem; color: var(--gold); letter-spacing: 0.1em; }
+
+  .toast {
+    position: fixed; bottom: 20%; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: rgba(20, 20, 22, 0.95); border: 1px solid var(--gold); color: var(--gold);
+    padding: 1rem 2rem; border-radius: 4px; font-size: 0.95rem; letter-spacing: 0.1em;
+    z-index: 10000; opacity: 0; visibility: hidden; transition: all 0.4s ease;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+  }
+  .toast.active { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+  /* ================= 移动端适配优化 ================= */
+  @media (max-width: 768px) {
+    .main-title-img { height: 80vh; }
+    .verse-text { top: 5vh; left: 5vw; font-size: 0.85rem; }
+    .bottom-left-wrap { bottom: 4vh; left: 5vw; }
+    .enter-hint { bottom: 3vh; right: 5vw; }
+    
+    .main-site, .sub-page { padding: 2rem 1rem; }
+    .site-header { margin-bottom: 2rem; padding-bottom: 1rem; }
+    .site-header .brand { font-size: 2rem; letter-spacing: 0.15em; }
+    .site-header .status { font-size: 0.65rem; letter-spacing: 0.1em; }
+    
+    .grid-container { grid-template-columns: 1fr; gap: 1rem; padding: 0; }
+    .card { padding: 1.8rem 1.5rem; } 
+    .card-title { font-size: 1.3rem; margin-bottom: 0.5rem; }
+    .card-num { font-size: 2.5rem; right: 1rem; }
+    
+    .sub-nav { flex-direction: column; align-items: flex-start; gap: 1rem; margin-bottom: 2rem; }
+    .page-title { font-size: 1.8rem; }
+    .tabs-nav { gap: 0.5rem; }
+    .tab-btn { padding: 0.4rem 0.8rem; font-size: 0.85rem; flex-grow: 1; }
+    
+    .image-grid { 
+      grid-template-columns: repeat(3, 1fr); 
+      gap: 0.5rem; 
+      margin-bottom: 1.5rem;
+    }
+    .image-grid .example-img { 
+      height: 100px; 
+      border-radius: 2px;
+    }
+    
+    .material-grid { grid-template-columns: repeat(2, 1fr); gap: 0.8rem; }
+    .material-card { padding: 0.5rem; }
+    .material-card img { height: 120px; margin-bottom: 0.4rem; }
+    .material-card .m-name { font-size: 0.85rem; }
+
+    .price-board { padding: 1.5rem 1rem; }
+    
+    /* 移动端按钮垂直排列并居中 */
+    .action-btns { 
+      flex-direction: column; 
+      gap: 1rem; 
+      width: 100%;
+      margin-top: 1.5rem;
+    }
+    .action-btn {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    /* 移动端强制按钮并排（如果空间够的话，这里是2个按钮的情况） */
+    .btn-row {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= 弹窗 (Lightbox) ================= -->
+<div class="modal-overlay" id="payModal">
+  <div class="modal-content">
+    <img id="payModalImg" src="" alt="查看大图">
+    <div class="modal-hint" id="modalHint">点击空白处关闭</div>
+  </div>
+</div>
+
+<!-- ================= Toast 提示 ================= -->
+<div class="toast" id="toastMsg">已复制微信号</div>
+
+<!-- ================= 1. 封面页 ================= -->
+<div class="page cover-screen" id="page-cover">
+  <div class="moon-glow"></div>
+  <div class="verse-text">清风徐来，水波不兴。</div>
+  <div class="art-wrapper">
+    <img class="main-title-img" src="https://ss1.eisite.cn/autoupload/f/zawzd/20261028/JGP1/2048X2048/lanzouduyue.png" alt="兰舟渡月" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+    <div style="display:none; font-family: 'Zhi Mang Xing', cursive; font-size: 10rem; writing-mode: vertical-rl; line-height: 1; position: relative; z-index: 12;">兰舟渡月</div>
+  </div>
+  <div class="bottom-left-wrap">
+    <div class="seal">莲</div>
+    <div class="bottom-verse">
+      <div class="label">卷首 · 渡月</div>
+      <div class="text">清风明月，烈日舒云。</div>
+    </div>
+  </div>
+  <div class="enter-hint">点击入内</div>
+</div>
+
+<!-- ================= 2. 主站 (九宫格) ================= -->
+<div class="page main-site active" id="page-main">
+  <header class="site-header">
+    <div class="brand-wrap">
+      <div class="brand">兰舟渡月</div>
+      <div class="back-home-btn" id="toCoverBtn">返回卷首</div>
+      <div class="brand-line" style="margin-top: 0.5rem;"><span>Duyue Archive</span></div>
+    </div>
+    <div class="status">SYSTEM ONLINE · 渡月录</div>
+  </header>
+  
+  <main class="grid-container">
+    <a href="javascript:void(0)" class="card" id="goToBanxie">
+      <div class="card-num">01</div><div class="card-title">板写约字</div><div class="card-desc">Custom Calligraphy</div><div class="card-seal"></div>
+    </a>
+    <a href="javascript:void(0)" class="card" id="goToSucai">
+      <div class="card-num">02</div><div class="card-title">素材贩售</div><div class="card-desc">Material Sales</div><div class="card-seal"></div>
+    </a>
+    <a href="javascript:void(0)" class="card" id="goToFengmian">
+      <div class="card-num">03</div><div class="card-title">封面约单</div><div class="card-desc">Cover Commission</div><div class="card-seal"></div>
+    </a>
+    <a href="javascript:void(0)" class="card" id="goToDabiao">
+      <div class="card-num">04</div><div class="card-title">批量打标</div><div class="card-desc">Batch Watermark</div><div class="card-seal"></div>
+    </a>
+    <a href="javascript:void(0)" class="card" id="goToMenkan">
+      <div class="card-num">05</div><div class="card-title">原创圈门槛</div><div class="card-desc">Originality Threshold</div><div class="card-seal"></div>
+    </a>
+    
+    <a href="/c0ks/" target="_blank" class="card">
+      <div class="card-num">06</div><div class="card-title">从o开始</div><div class="card-desc">Start from O</div><div class="card-seal"></div>
+    </a>
+    
+    <a href="https://xhslink.cn/o/9yrIDLeddvV" target="_blank" class="card">
+      <div class="card-num">07</div><div class="card-title">方图名片</div><div class="card-desc">Material Club</div><div class="card-seal"></div>
+    </a>
+    
+    <a href="#" class="card">
+      <div class="card-num">08</div><div class="card-title">跑路回血区</div><div class="card-desc">Recycle &amp; Recover</div><div class="card-seal"></div>
+    </a>
+    
+    <a href="/yjgjz/" target="_blank" class="card">
+      <div class="card-num">09</div><div class="card-title">永劫工具站</div><div class="card-desc">Naraka Tools</div><div class="card-seal"></div>
+    </a>
+  </main>
+  <footer class="site-footer">© 2026 兰舟渡月 · 版权所有</footer>
+</div>
+
+<!-- ================= 3. 子页面：板写约字 ================= -->
+<div class="page sub-page" id="page-banxie">
+  <header class="sub-nav">
+    <a href="javascript:void(0)" class="back-home-btn" id="toMainBtn1">返回主站</a>
+    <div class="page-title">板写约字</div>
+    <div style="width: 60px;"></div>
+  </header>
+  <div class="sub-content">
+    <p class="intro-text">一纸墨香，落笔生花。<br>请选择您所需的约字类型。</p>
+    
+    <div class="tabs-nav">
+      <button class="tab-btn active" data-target="bx-jianghu">竖版江湖草</button>
+      <button class="tab-btn" data-target="bx-zhengchang">竖版正常体</button>
+      <button class="tab-btn" data-target="bx-hengban">横版系列</button>
+      <button class="tab-btn" data-target="bx-renjian">人间色系列</button>
+      <button class="tab-btn" data-target="bx-qiansi">牵丝系列</button>
+      <button class="tab-btn" data-target="bx-teshu">特殊刷英写</button>
+      <button class="tab-btn" data-target="bx-lianbi">连笔签英写</button>
+      <button class="tab-btn" data-target="bx-fengge">风格英写</button>
+      <button class="tab-btn" data-target="bx-manghe">试刷盲盒</button>
+      <button class="tab-btn" data-target="bx-oc">oc水印</button>
+    </div>
+
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <a href="https://xhslink.cn/o/5c5m8nsL4fL" target="_blank" style="display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--gold); letter-spacing: 0.1em; text-decoration: none; border-bottom: 1px dashed var(--gold); padding-bottom: 0.2rem; transition: color 0.3s;">
+        部分客单展示，更多例图客展点我查看 <span style="font-size: 1rem;">↗</span>
+      </a>
+    </div>
+
+    <!-- 移除了顶部的独立折叠面板，须知现在由下方的格子直接渲染 -->
+    <div class="price-board">
+      <div class="tab-panel active" id="bx-jianghu">
+            <div class="guide-collapse-wrapper" style="margin-bottom: 2rem; display: block;">
+              <div class="guide-content">
+                <div class="guide-item">
+                  <div class="guide-title">1. 笔刷粗细说明</div>
+                  <div class="guide-text">
+                    <button class="guide-btn-link" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/KqGl/1000X1000/%E5%86%99%E5%AD%97%E5%88%B7%E7%B2%97%E7%BB%86.png', '笔刷粗细示例')">【笔刷粗细说明】点我查看示例</button>
+                  </div>
+                </div>
+                <div class="guide-item">
+                  <div class="guide-title">2. 红线粗细说明</div>
+                  <div class="guide-text">
+                    <button class="guide-btn-link" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/a6bO/1000X1000/%E7%BA%A2%E7%BA%BF%E7%B2%97%E7%BB%86.png', '红线粗细示例')">【红线粗细说明】点我查看示例</button>
+                  </div>
+                </div>
+                <div class="guide-item">
+                  <div class="guide-title">3. 约单说明</div>
+                  <div class="guide-text">【竖版江湖草】一键出图，除写错字外不予重写。草体分字，部分字草体是能认出是什么字的。大多数字都是和现代简体汉字是两模两样哦，请考虑清楚再下单！出图后婉拒以：认不出来/不像/有点像别的某字等理由要求重写和与退款。竖直排版。</div>
+                </div>
+              </div>
+            </div>
+          <div class="image-grid"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E8%8D%89%20%282%29.png" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E8%8D%89%20%282%29.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E8%8D%892.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E8%8D%892.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E8%8D%891.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E8%8D%891.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E8%8D%89%20%283%29.png" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E8%8D%89%20%283%29.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E8%8D%89%20%281%29.png" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E8%8D%89%20%281%29.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E7%AB%96%E7%89%88%E8%8D%89.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E7%AB%96%E7%89%88%E8%8D%89.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"></div><div class="action-btns btn-row"><button class="action-btn pay-code-btn" data-img="https://s1.tupianyun.cn/autoupload/nj2md/20261108/gmxf/780X440/%E6%A8%AA%E7%89%88%E7%AB%96%E7%89%88%E5%85%B1%E7%94%A8.jpg">查看微信收款码</button><a href="https://docs.qq.com/form/page/DVm1na2J0YXN6TXNM" target="_blank" class="action-btn secondary">点此登记</a></div></div>
+      <div class="tab-panel" id="bx-zhengchang">
+            <div class="guide-collapse-wrapper" style="margin-bottom: 2rem; display: block;">
+              <div class="guide-content">
+                <div class="guide-item">
+                  <div class="guide-title">1. 笔刷粗细说明</div>
+                  <div class="guide-text">
+                    <button class="guide-btn-link" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/KqGl/1000X1000/%E5%86%99%E5%AD%97%E5%88%B7%E7%B2%97%E7%BB%86.png', '笔刷粗细示例')">【笔刷粗细说明】点我查看示例</button>
+                  </div>
+                </div>
+                <div class="guide-item">
+                  <div class="guide-title">2. 红线粗细说明</div>
+                  <div class="guide-text">
+                    <button class="guide-btn-link" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/a6bO/1000X1000/%E7%BA%A2%E7%BA%BF%E7%B2%97%E7%BB%86.png', '红线粗细示例')">【红线粗细说明】点我查看示例</button>
+                  </div>
+                </div>
+                <div class="guide-item">
+                  <div class="guide-title">3. 约单说明</div>
+                  <div class="guide-text">【竖版正常体】一键出图，除写错字外不予重写。因部分字最后一笔原因可能无法实现小尾巴。竖直排版。</div>
+                </div>
+              </div>
+            </div>
+          <div class="image-grid"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E9%81%97%E6%AD%8C.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E9%81%97%E6%AD%8C.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E6%AD%A3%E5%B8%B82.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E6%AD%A3%E5%B8%B82.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E6%AD%A3%E5%B8%B81.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E6%AD%A3%E5%B8%B81.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E6%AD%A3%E5%B8%B8%20%283%29.png" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E6%AD%A3%E5%B8%B8%20%283%29.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E6%AD%A3%E5%B8%B8%20%281%29.png" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E6%AD%A3%E5%B8%B8%20%281%29.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E6%AD%A3%E5%B8%B8%20%282%29.png" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E6%AD%A3%E5%B8%B8%20%282%29.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"></div><div class="action-btns btn-row"><button class="action-btn pay-code-btn" data-img="https://s1.tupianyun.cn/autoupload/nj2md/20261108/gmxf/780X440/%E6%A8%AA%E7%89%88%E7%AB%96%E7%89%88%E5%85%B1%E7%94%A8.jpg">查看微信收款码</button><a href="https://docs.qq.com/form/page/DVm1na2J0YXN6TXNM" target="_blank" class="action-btn secondary">点此登记</a></div></div>
+      <div class="tab-panel" id="bx-hengban">
+            <div class="guide-collapse-wrapper" style="margin-bottom: 2rem; display: block;">
+              <div class="guide-content">
+                <div class="guide-item">
+                  <div class="guide-title">1. 笔刷粗细说明</div>
+                  <div class="guide-text">
+                    <button class="guide-btn-link" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/KqGl/1000X1000/%E5%86%99%E5%AD%97%E5%88%B7%E7%B2%97%E7%BB%86.png', '笔刷粗细示例')">【笔刷粗细说明】点我查看示例</button>
+                  </div>
+                </div>
+                <div class="guide-item">
+                  <div class="guide-title">2. 红线粗细说明</div>
+                  <div class="guide-text">
+                    <button class="guide-btn-link" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/a6bO/1000X1000/%E7%BA%A2%E7%BA%BF%E7%B2%97%E7%BB%86.png', '红线粗细示例')">【红线粗细说明】点我查看示例</button>
+                  </div>
+                </div>
+                <div class="guide-item">
+                  <div class="guide-title">3. 约单说明</div>
+                  <div class="guide-text">【横版系列】一键出图，除写错字外不予重写。可能会根据文字内容调整行草书写和简繁书写，如果不接受请在登记时提前注明。排版会略有错位。</div>
+                </div>
+              </div>
+            </div>
+          <div class="image-grid"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ey7vj-2mq2gm6a/%E6%A8%AA%E7%89%88/%E6%A8%AA%E7%89%88%20%287%29.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ey7vj-2mq2gm6a/%E6%A8%AA%E7%89%88/%E6%A8%AA%E7%89%88%20%287%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ey7vj-2mq2gm6a/%E6%A8%AA%E7%89%88/%E6%A8%AA%E7%89%88%20%285%29.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ey7vj-2mq2gm6a/%E6%A8%AA%E7%89%88/%E6%A8%AA%E7%89%88%20%285%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ey7vj-2mq2gm6a/%E6%A8%AA%E7%89%88/%E6%A8%AA%E7%89%88%20%283%29.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ey7vj-2mq2gm6a/%E6%A8%AA%E7%89%88/%E6%A8%AA%E7%89%88%20%283%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ey7vj-2mq2gm6a/%E6%A8%AA%E7%89%88/%E6%A8%AA%E7%89%88%20%281%29.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ey7vj-2mq2gm6a/%E6%A8%AA%E7%89%88/%E6%A8%AA%E7%89%88%20%281%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ey7vj-2mq2gm6a/%E6%A8%AA%E7%89%88/%E6%A8%AA%E7%89%88%20%2813%29.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ey7vj-2mq2gm6a/%E6%A8%AA%E7%89%88/%E6%A8%AA%E7%89%88%20%2813%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ey7vj-2mq2gm6a/%E6%A8%AA%E7%89%88/%E6%A8%AA%E7%89%88%20%2817%29.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ey7vj-2mq2gm6a/%E6%A8%AA%E7%89%88/%E6%A8%AA%E7%89%88%20%2817%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"></div><div class="action-btns btn-row"><button class="action-btn pay-code-btn" data-img="https://s1.tupianyun.cn/autoupload/nj2md/20261108/gmxf/780X440/%E6%A8%AA%E7%89%88%E7%AB%96%E7%89%88%E5%85%B1%E7%94%A8.jpg">查看微信收款码</button><a href="https://docs.qq.com/form/page/DVm1na2J0YXN6TXNM" target="_blank" class="action-btn secondary">点此登记</a></div></div>
+      <div class="tab-panel" id="bx-renjian"><div class="image-grid"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eyfuo-e0uf4ek7/%E4%BA%BA%E9%97%B4%E8%89%B2%E7%B3%BB%E5%88%97/%E9%9B%A8%E9%AD%84%E7%82%B9%E5%A6%86.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eyfuo-e0uf4ek7/%E4%BA%BA%E9%97%B4%E8%89%B2%E7%B3%BB%E5%88%97/%E9%9B%A8%E9%AD%84%E7%82%B9%E5%A6%86.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eyfuo-e0uf4ek7/%E4%BA%BA%E9%97%B4%E8%89%B2%E7%B3%BB%E5%88%97/%E9%87%91%E8%8A%92%E6%B5%B8%E7%B4%AB.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eyfuo-e0uf4ek7/%E4%BA%BA%E9%97%B4%E8%89%B2%E7%B3%BB%E5%88%97/%E9%87%91%E8%8A%92%E6%B5%B8%E7%B4%AB.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eyfuo-e0uf4ek7/%E4%BA%BA%E9%97%B4%E8%89%B2%E7%B3%BB%E5%88%97/%E9%87%91%E7%8C%8A%E5%90%90%E7%84%B0.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eyfuo-e0uf4ek7/%E4%BA%BA%E9%97%B4%E8%89%B2%E7%B3%BB%E5%88%97/%E9%87%91%E7%8C%8A%E5%90%90%E7%84%B0.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eyfuo-e0uf4ek7/%E4%BA%BA%E9%97%B4%E8%89%B2%E7%B3%BB%E5%88%97/%E8%BF%9C%E9%BB%9B%E7%83%A7%E6%99%9A.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eyfuo-e0uf4ek7/%E4%BA%BA%E9%97%B4%E8%89%B2%E7%B3%BB%E5%88%97/%E8%BF%9C%E9%BB%9B%E7%83%A7%E6%99%9A.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eyfuo-e0uf4ek7/%E4%BA%BA%E9%97%B4%E8%89%B2%E7%B3%BB%E5%88%97/%E8%93%9D%E5%85%B3%E6%8B%A5%E9%9B%AA.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eyfuo-e0uf4ek7/%E4%BA%BA%E9%97%B4%E8%89%B2%E7%B3%BB%E5%88%97/%E8%93%9D%E5%85%B3%E6%8B%A5%E9%9B%AA.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eyfuo-e0uf4ek7/%E4%BA%BA%E9%97%B4%E8%89%B2%E7%B3%BB%E5%88%97/%E8%8D%94%E8%82%89%E7%93%A6%E6%9D%BE.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eyfuo-e0uf4ek7/%E4%BA%BA%E9%97%B4%E8%89%B2%E7%B3%BB%E5%88%97/%E8%8D%94%E8%82%89%E7%93%A6%E6%9D%BE.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eyfuo-e0uf4ek7/%E4%BA%BA%E9%97%B4%E8%89%B2%E7%B3%BB%E5%88%97/%E7%BB%BF%E9%87%8E%E4%BB%99%E8%B8%AA.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eyfuo-e0uf4ek7/%E4%BA%BA%E9%97%B4%E8%89%B2%E7%B3%BB%E5%88%97/%E7%BB%BF%E9%87%8E%E4%BB%99%E8%B8%AA.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eyfuo-e0uf4ek7/%E4%BA%BA%E9%97%B4%E8%89%B2%E7%B3%BB%E5%88%97/%E5%8D%83%E9%87%8C%E6%B1%9F%E5%B1%B1.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eyfuo-e0uf4ek7/%E4%BA%BA%E9%97%B4%E8%89%B2%E7%B3%BB%E5%88%97/%E5%8D%83%E9%87%8C%E6%B1%9F%E5%B1%B1.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eyfuo-e0uf4ek7/%E4%BA%BA%E9%97%B4%E8%89%B2%E7%B3%BB%E5%88%97/%E5%B1%B1%E6%B5%B7%E7%BB%98%E5%8D%B7.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eyfuo-e0uf4ek7/%E4%BA%BA%E9%97%B4%E8%89%B2%E7%B3%BB%E5%88%97/%E5%B1%B1%E6%B5%B7%E7%BB%98%E5%8D%B7.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"></div><div class="action-btns btn-row"><button class="action-btn pay-code-btn" data-img="https://s1.tupianyun.cn/autoupload/nj2md/20261108/pq8O/780X440/%E4%BA%BA%E9%97%B4%E8%89%B2.jpg">查看微信收款码</button><a href="https://docs.qq.com/form/page/DVm1na2J0YXN6TXNM" target="_blank" class="action-btn secondary">点此登记</a></div></div>
+      <div class="tab-panel" id="bx-oc"><div class="image-grid"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7esyi7-wogsge3r/%E7%8B%AC%E5%AE%B6%E6%A8%A1%E6%9D%BF/%E6%9C%BA%E6%89%93%E6%99%AE%E9%80%9A%E6%AC%BE.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7esyi7-wogsge3r/%E7%8B%AC%E5%AE%B6%E6%A8%A1%E6%9D%BF/%E6%9C%BA%E6%89%93%E6%99%AE%E9%80%9A%E6%AC%BE.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7esyi7-wogsge3r/%E7%8B%AC%E5%AE%B6%E6%A8%A1%E6%9D%BF/%E6%9C%BA%E6%89%93%E7%8E%BB%E7%92%83%E6%AC%BE.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7esyi7-wogsge3r/%E7%8B%AC%E5%AE%B6%E6%A8%A1%E6%9D%BF/%E6%9C%BA%E6%89%93%E7%8E%BB%E7%92%83%E6%AC%BE.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7esyi7-wogsge3r/%E7%8B%AC%E5%AE%B6%E6%A8%A1%E6%9D%BF/%E6%89%8B%E5%86%99%E7%8E%BB%E7%92%83%E6%AC%BE.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7esyi7-wogsge3r/%E7%8B%AC%E5%AE%B6%E6%A8%A1%E6%9D%BF/%E6%89%8B%E5%86%99%E7%8E%BB%E7%92%83%E6%AC%BE.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7esyi7-wogsge3r/%E7%8B%AC%E5%AE%B6%E6%A8%A1%E6%9D%BF/%E6%89%8B%E5%86%99%E6%99%AE%E9%80%9A%E6%AC%BE.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7esyi7-wogsge3r/%E7%8B%AC%E5%AE%B6%E6%A8%A1%E6%9D%BF/%E6%89%8B%E5%86%99%E6%99%AE%E9%80%9A%E6%AC%BE.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7esyi7-wogsge3r/%E7%8B%AC%E5%AE%B6%E6%A8%A1%E6%9D%BF/%E4%BA%AE%E6%99%B6%E6%99%B6%EF%BC%9A%E6%9C%BA%E6%89%93%E7%8E%BB%E7%92%83%E6%AC%BE.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7esyi7-wogsge3r/%E7%8B%AC%E5%AE%B6%E6%A8%A1%E6%9D%BF/%E4%BA%AE%E6%99%B6%E6%99%B6%EF%BC%9A%E6%9C%BA%E6%89%93%E7%8E%BB%E7%92%83%E6%AC%BE.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7esyi7-wogsge3r/%E7%8B%AC%E5%AE%B6%E6%A8%A1%E6%9D%BF/%E4%BA%AE%E6%99%B6%E6%99%B6%EF%BC%9A%E6%89%8B%E5%86%99%E7%8E%BB%E7%92%83%E6%AC%BE.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7esyi7-wogsge3r/%E7%8B%AC%E5%AE%B6%E6%A8%A1%E6%9D%BF/%E4%BA%AE%E6%99%B6%E6%99%B6%EF%BC%9A%E6%89%8B%E5%86%99%E7%8E%BB%E7%92%83%E6%AC%BE.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7esyi7-wogsge3r/%E7%8B%AC%E5%AE%B6%E6%A8%A1%E6%9D%BF/%E4%BA%AE%E6%99%B6%E6%99%B6%EF%BC%9A%E6%9C%BA%E6%89%93%E6%99%AE%E9%80%9A%E6%AC%BE.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7esyi7-wogsge3r/%E7%8B%AC%E5%AE%B6%E6%A8%A1%E6%9D%BF/%E4%BA%AE%E6%99%B6%E6%99%B6%EF%BC%9A%E6%9C%BA%E6%89%93%E6%99%AE%E9%80%9A%E6%AC%BE.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7esyi7-wogsge3r/%E7%8B%AC%E5%AE%B6%E6%A8%A1%E6%9D%BF/%E4%BA%AE%E6%99%B6%E6%99%B6%EF%BC%9A%E6%89%8B%E5%86%99%E6%99%AE%E9%80%9A%E6%AC%BE.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7esyi7-wogsge3r/%E7%8B%AC%E5%AE%B6%E6%A8%A1%E6%9D%BF/%E4%BA%AE%E6%99%B6%E6%99%B6%EF%BC%9A%E6%89%8B%E5%86%99%E6%99%AE%E9%80%9A%E6%AC%BE.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"></div><div class="action-btns btn-row"><button class="action-btn pay-code-btn" data-img="https://s1.tupianyun.cn/autoupload/nj2md/20261108/jC1A/780X440/oc%E6%B0%B4%E5%8D%B0.jpg">查看微信收款码</button><a href="https://docs.qq.com/form/page/DVm1na2J0YXN6TXNM" target="_blank" class="action-btn secondary">点此登记</a></div></div>
+      <div class="tab-panel" id="bx-qiansi"><div class="section-note" style="text-align:center; margin-bottom: 2rem; color: var(--gold);">新款上架！</div><div class="image-grid"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E7%89%B5%E4%B8%9D%20%282%29.png" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E7%89%B5%E4%B8%9D%20%282%29.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E7%89%B5%E4%B8%9D%20%281%29.png" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ezad0-3idkg4fi/%E7%AB%96%E7%89%88%E8%8D%89%E4%BD%93/%E7%89%B5%E4%B8%9D%20%281%29.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"></div><div class="action-btns btn-row"><button class="action-btn pay-code-btn" data-img="https://s1.tupianyun.cn/autoupload/nj2md/20261108/va0Q/780X440/%E7%89%B5%E4%B8%9D%E5%92%8C%E5%85%B6%E4%BB%96.jpg">查看微信收款码</button><a href="https://docs.qq.com/form/page/DVm1na2J0YXN6TXNM" target="_blank" class="action-btn secondary">点此登记</a></div></div>
+      <div class="tab-panel" id="bx-teshu"><div class="image-grid"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eywpt-78e15bdl/%E7%89%B9%E6%AE%8A%E5%88%B7/%E7%8E%BB%E7%92%83%E6%B3%A1%E6%B3%A1%E7%B3%96.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eywpt-78e15bdl/%E7%89%B9%E6%AE%8A%E5%88%B7/%E7%8E%BB%E7%92%83%E6%B3%A1%E6%B3%A1%E7%B3%96.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eywpt-78e15bdl/%E7%89%B9%E6%AE%8A%E5%88%B7/%E9%8E%8F%E9%87%91%E5%B2%81%E6%9C%88.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eywpt-78e15bdl/%E7%89%B9%E6%AE%8A%E5%88%B7/%E9%8E%8F%E9%87%91%E5%B2%81%E6%9C%88.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eywpt-78e15bdl/%E7%89%B9%E6%AE%8A%E5%88%B7/%E9%8E%8F%E9%87%91%E5%B2%81%E6%9C%882.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eywpt-78e15bdl/%E7%89%B9%E6%AE%8A%E5%88%B7/%E9%8E%8F%E9%87%91%E5%B2%81%E6%9C%882.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eywpt-78e15bdl/%E7%89%B9%E6%AE%8A%E5%88%B7/%E4%BB%BF%E5%88%B6%E7%8E%BB%E7%92%83.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eywpt-78e15bdl/%E7%89%B9%E6%AE%8A%E5%88%B7/%E4%BB%BF%E5%88%B6%E7%8E%BB%E7%92%83.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eywpt-78e15bdl/%E7%89%B9%E6%AE%8A%E5%88%B7/%E6%97%A7%E6%AF%9B%E8%BE%B9.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eywpt-78e15bdl/%E7%89%B9%E6%AE%8A%E5%88%B7/%E6%97%A7%E6%AF%9B%E8%BE%B9.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eywpt-78e15bdl/%E7%89%B9%E6%AE%8A%E5%88%B7/%E6%98%9F%E8%BE%B0.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eywpt-78e15bdl/%E7%89%B9%E6%AE%8A%E5%88%B7/%E6%98%9F%E8%BE%B0.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"></div><div class="action-btns btn-row"><button class="action-btn pay-code-btn" data-img="https://s1.tupianyun.cn/autoupload/nj2md/20261108/zmDA/780X440/%E8%BF%9E%E7%AC%94%E7%AD%BE_%E7%89%B9%E6%AE%8A%E5%88%B7.jpg">查看微信收款码</button><a href="https://docs.qq.com/form/page/DVm1na2J0YXN6TXNM" target="_blank" class="action-btn secondary">点此登记</a></div></div>
+      <div class="tab-panel" id="bx-lianbi"><div class="section-note" style="text-align:center; margin-bottom: 2rem; color: var(--gold);">默认出图一张素体 发光和素材为随机赠送 婉拒指定</div><div class="image-grid"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ez322-i58taojg/%E8%8B%B1%E6%96%87/%E8%8B%B1%E5%86%99%20%282%29.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ez322-i58taojg/%E8%8B%B1%E6%96%87/%E8%8B%B1%E5%86%99%20%282%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ez322-i58taojg/%E8%8B%B1%E6%96%87/%E8%8B%B1%E5%86%99%20%281%29.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ez322-i58taojg/%E8%8B%B1%E6%96%87/%E8%8B%B1%E5%86%99%20%281%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ez322-i58taojg/%E8%8B%B1%E6%96%87/%E8%8B%B1%E5%86%99%20%285%29.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ez322-i58taojg/%E8%8B%B1%E6%96%87/%E8%8B%B1%E5%86%99%20%285%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ez322-i58taojg/%E8%8B%B1%E6%96%87/%E8%8B%B1%E5%86%99%20%287%29.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ez322-i58taojg/%E8%8B%B1%E6%96%87/%E8%8B%B1%E5%86%99%20%287%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ez322-i58taojg/%E8%8B%B1%E6%96%87/%E8%8B%B1%E5%86%99%20%288%29.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ez322-i58taojg/%E8%8B%B1%E6%96%87/%E8%8B%B1%E5%86%99%20%288%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ez322-i58taojg/%E8%8B%B1%E6%96%87/%E8%8B%B1%E5%86%99%20%289%29.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ez322-i58taojg/%E8%8B%B1%E6%96%87/%E8%8B%B1%E5%86%99%20%289%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"></div><div class="action-btns btn-row"><button class="action-btn pay-code-btn" data-img="https://s1.tupianyun.cn/autoupload/nj2md/20261108/zmDA/780X440/%E8%BF%9E%E7%AC%94%E7%AD%BE_%E7%89%B9%E6%AE%8A%E5%88%B7.jpg">查看微信收款码</button><a href="https://docs.qq.com/form/page/DVm1na2J0YXN6TXNM" target="_blank" class="action-btn secondary">点此登记</a></div></div>
+      <div class="tab-panel" id="bx-fengge"><div class="image-grid"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/CR3Y/2000X2000/%E9%A3%8E%E6%A0%BC%E7%AC%94%E5%88%B71.png" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/CR3Y/2000X2000/%E9%A3%8E%E6%A0%BC%E7%AC%94%E5%88%B71.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/XWTI/2000X2000/%E9%A3%8E%E6%A0%BC%E7%AC%94%E5%88%B72.png" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/XWTI/2000X2000/%E9%A3%8E%E6%A0%BC%E7%AC%94%E5%88%B72.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/SjCn/2000X2000/%E9%A3%8E%E6%A0%BC%E7%AC%94%E5%88%B73.png" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/SjCn/2000X2000/%E9%A3%8E%E6%A0%BC%E7%AC%94%E5%88%B73.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/N8pp/2000X2000/%E9%A3%8E%E6%A0%BC%E7%AC%94%E5%88%B74.png" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/N8pp/2000X2000/%E9%A3%8E%E6%A0%BC%E7%AC%94%E5%88%B74.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/28uU/2000X2000/%E9%A3%8E%E6%A0%BC%E7%AC%94%E5%88%B75.png" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/28uU/2000X2000/%E9%A3%8E%E6%A0%BC%E7%AC%94%E5%88%B75.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"></div><div class="action-btns btn-row"><button class="action-btn pay-code-btn" data-img="https://s1.tupianyun.cn/autoupload/nj2md/20261108/Wkr8/780X440/%E9%A3%8E%E6%A0%BC%E8%8B%B1%E5%86%99.jpg">查看微信收款码</button><a href="https://docs.qq.com/form/page/DVm1na2J0YXN6TXNM" target="_blank" class="action-btn secondary">点此登记</a></div></div>
+      <div class="tab-panel" id="bx-manghe"><div class="section-note" style="text-align:center; margin-bottom: 2rem; color: var(--gold);">只写1-4字哦，不写长句，多拍多付也不写哦</div><div class="image-grid"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eynfd-pwg3uwq6/%E8%AF%95%E5%88%B7%E7%9B%B2%E7%9B%92/%E8%AF%95%E5%88%B7%20%284%29.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eynfd-pwg3uwq6/%E8%AF%95%E5%88%B7%E7%9B%B2%E7%9B%92/%E8%AF%95%E5%88%B7%20%284%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eynfd-pwg3uwq6/%E8%AF%95%E5%88%B7%E7%9B%B2%E7%9B%92/%E8%AF%95%E5%88%B7%20%281%29.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eynfd-pwg3uwq6/%E8%AF%95%E5%88%B7%E7%9B%B2%E7%9B%92/%E8%AF%95%E5%88%B7%20%281%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eynfd-pwg3uwq6/%E8%AF%95%E5%88%B7%E7%9B%B2%E7%9B%92/%E8%AF%95%E5%88%B7%20%283%29.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eynfd-pwg3uwq6/%E8%AF%95%E5%88%B7%E7%9B%B2%E7%9B%92/%E8%AF%95%E5%88%B7%20%283%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eynfd-pwg3uwq6/%E8%AF%95%E5%88%B7%E7%9B%B2%E7%9B%92/%E8%AF%95%E5%88%B7%20%282%29.jpeg" class="example-img" alt="例图展示" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eynfd-pwg3uwq6/%E8%AF%95%E5%88%B7%E7%9B%B2%E7%9B%92/%E8%AF%95%E5%88%B7%20%282%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"></div><div class="action-btns btn-row"><button class="action-btn pay-code-btn" data-img="https://s1.tupianyun.cn/autoupload/nj2md/20261108/va0Q/780X440/%E7%89%B5%E4%B8%9D%E5%92%8C%E5%85%B6%E4%BB%96.jpg">查看微信收款码</button><a href="https://docs.qq.com/form/page/DVm1na2J0YXN6TXNM" target="_blank" class="action-btn secondary">点此登记</a></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 4. 子页面：素材贩售 ================= -->
+<div class="page sub-page" id="page-sucai">
+  <header class="sub-nav">
+    <a href="javascript:void(0)" class="back-home-btn" id="toMainBtn4">返回主站</a>
+    <div class="page-title">素材贩售</div>
+    <div style="width: 60px;"></div>
+  </header>
+  <div class="sub-content">
+    <p class="intro-text">人工发货，付款后请凭截图联系提取。<br>长期有效，上新赠打包。</p>
+
+    <div class="tabs-nav">
+      <button class="tab-btn active" data-target="sc-longterm">长期可购买</button>
+      <button class="tab-btn" data-target="sc-yiyuangou">一元购</button>
+      <button class="tab-btn" data-target="sc-huochairen">火柴人</button>
+      <button class="tab-btn" data-target="sc-shangxin">上新赠</button>
+    </div>
+
+    <!-- 将按钮区域和虚线全部移入 price-board 内部 -->
+    <div class="price-board">
+      <div class="tab-panel active" id="sc-longterm">
+        <div class="material-grid" id="grid-longterm"><div class="material-card">
+            <img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eqgzu-nzdaaumc/%E3%80%90%E7%B4%A0%E6%9D%90%E3%80%91%E9%95%BF%E6%9C%9F%E5%8F%AF%E8%B4%AD/%E4%BA%B2%E7%89%9B%E8%8A%B1.png" alt="牵牛花" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eqgzu-nzdaaumc/%E3%80%90%E7%B4%A0%E6%9D%90%E3%80%91%E9%95%BF%E6%9C%9F%E5%8F%AF%E8%B4%AD/%E4%BA%B2%E7%89%9B%E8%8A%B1.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div style=\'padding:2rem; color:var(--muted); font-size:0.8rem;\'&gt;加载失败&lt;/div&gt;'">
+            <div class="m-name">牵牛花</div>
+          </div><div class="material-card">
+            <img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eqgzu-nzdaaumc/%E3%80%90%E7%B4%A0%E6%9D%90%E3%80%91%E9%95%BF%E6%9C%9F%E5%8F%AF%E8%B4%AD/%E5%87%8C%E9%9C%84.png" alt="凌霄" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eqgzu-nzdaaumc/%E3%80%90%E7%B4%A0%E6%9D%90%E3%80%91%E9%95%BF%E6%9C%9F%E5%8F%AF%E8%B4%AD/%E5%87%8C%E9%9C%84.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div style=\'padding:2rem; color:var(--muted); font-size:0.8rem;\'&gt;加载失败&lt;/div&gt;'">
+            <div class="m-name">凌霄</div>
+          </div><div class="material-card">
+            <img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eqgzu-nzdaaumc/%E3%80%90%E7%B4%A0%E6%9D%90%E3%80%91%E9%95%BF%E6%9C%9F%E5%8F%AF%E8%B4%AD/%E6%B5%B7%E6%A3%A0.png" alt="海棠" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eqgzu-nzdaaumc/%E3%80%90%E7%B4%A0%E6%9D%90%E3%80%91%E9%95%BF%E6%9C%9F%E5%8F%AF%E8%B4%AD/%E6%B5%B7%E6%A3%A0.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div style=\'padding:2rem; color:var(--muted); font-size:0.8rem;\'&gt;加载失败&lt;/div&gt;'">
+            <div class="m-name">海棠</div>
+          </div><div class="material-card">
+            <img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eqgzu-nzdaaumc/%E3%80%90%E7%B4%A0%E6%9D%90%E3%80%91%E9%95%BF%E6%9C%9F%E5%8F%AF%E8%B4%AD/%E7%AB%AF%E5%8D%88.jpeg" alt="端午" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eqgzu-nzdaaumc/%E3%80%90%E7%B4%A0%E6%9D%90%E3%80%91%E9%95%BF%E6%9C%9F%E5%8F%AF%E8%B4%AD/%E7%AB%AF%E5%8D%88.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div style=\'padding:2rem; color:var(--muted); font-size:0.8rem;\'&gt;加载失败&lt;/div&gt;'">
+            <div class="m-name">端午</div>
+          </div><div class="material-card">
+            <img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eqgzu-nzdaaumc/%E3%80%90%E7%B4%A0%E6%9D%90%E3%80%91%E9%95%BF%E6%9C%9F%E5%8F%AF%E8%B4%AD/%E7%87%95%E5%AD%90%E4%BB%99%E9%B9%A4.png" alt="燕子仙鹤" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eqgzu-nzdaaumc/%E3%80%90%E7%B4%A0%E6%9D%90%E3%80%91%E9%95%BF%E6%9C%9F%E5%8F%AF%E8%B4%AD/%E7%87%95%E5%AD%90%E4%BB%99%E9%B9%A4.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div style=\'padding:2rem; color:var(--muted); font-size:0.8rem;\'&gt;加载失败&lt;/div&gt;'">
+            <div class="m-name">燕子仙鹤</div>
+          </div><div class="material-card">
+            <img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eqgzu-nzdaaumc/%E3%80%90%E7%B4%A0%E6%9D%90%E3%80%91%E9%95%BF%E6%9C%9F%E5%8F%AF%E8%B4%AD/%E8%8C%89%E8%8E%89.png" alt="茉莉" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eqgzu-nzdaaumc/%E3%80%90%E7%B4%A0%E6%9D%90%E3%80%91%E9%95%BF%E6%9C%9F%E5%8F%AF%E8%B4%AD/%E8%8C%89%E8%8E%89.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div style=\'padding:2rem; color:var(--muted); font-size:0.8rem;\'&gt;加载失败&lt;/div&gt;'">
+            <div class="m-name">茉莉</div>
+          </div><div class="material-card">
+            <img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eqgzu-nzdaaumc/%E3%80%90%E7%B4%A0%E6%9D%90%E3%80%91%E9%95%BF%E6%9C%9F%E5%8F%AF%E8%B4%AD/%E8%8D%B7.png" alt="荷" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7eqgzu-nzdaaumc/%E3%80%90%E7%B4%A0%E6%9D%90%E3%80%91%E9%95%BF%E6%9C%9F%E5%8F%AF%E8%B4%AD/%E8%8D%B7.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div style=\'padding:2rem; color:var(--muted); font-size:0.8rem;\'&gt;加载失败&lt;/div&gt;'">
+            <div class="m-name">荷</div>
+          </div></div>
+      </div>
+      <div class="tab-panel" id="sc-yiyuangou">
+        <div class="material-grid" id="grid-yiyuangou"><div class="material-card">
+            <img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ese19-ysg314zn/%E3%80%90%E4%B8%80%E5%85%83%E8%B4%AD%E3%80%91%E7%BE%A4%E5%86%85%E7%A6%8F%E5%88%A9%E8%B4%AD/%E4%B8%80%E5%85%83%E8%B4%AD%E8%9D%B4%E8%9D%B6%E7%BB%93.png" alt="蝴蝶结" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7ese19-ysg314zn/%E3%80%90%E4%B8%80%E5%85%83%E8%B4%AD%E3%80%91%E7%BE%A4%E5%86%85%E7%A6%8F%E5%88%A9%E8%B4%AD/%E4%B8%80%E5%85%83%E8%B4%AD%E8%9D%B4%E8%9D%B6%E7%BB%93.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div style=\'padding:2rem; color:var(--muted); font-size:0.8rem;\'&gt;加载失败&lt;/div&gt;'">
+            <div class="m-name">蝴蝶结</div>
+          </div></div>
+      </div>
+      <div class="tab-panel" id="sc-huochairen">
+        <div class="material-grid" id="grid-huochairen"><div class="material-card">
+            <img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7esk4g-ehaoxvrd/%E7%B4%A0%E6%9D%90/%E7%81%AB%E6%9F%B4%E4%BA%BA.jpeg" alt="火柴人" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7esk4g-ehaoxvrd/%E7%B4%A0%E6%9D%90/%E7%81%AB%E6%9F%B4%E4%BA%BA.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div style=\'padding:2rem; color:var(--muted); font-size:0.8rem;\'&gt;加载失败&lt;/div&gt;'">
+            <div class="m-name">火柴人</div>
+          </div></div>
+      </div>
+      <div class="tab-panel" id="sc-shangxin">
+        <div class="section-note" id="desc-shangxin" style="text-align:center; color:var(--gold); margin-bottom: 1.5rem;">往期，长期直购打包可获取：</div>
+        <div class="image-grid" id="grid-shangxin"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7es4l0-qkqn87td/%E3%80%90%E7%B4%A0%E6%9D%90%E8%B5%A0%E3%80%91%E7%B4%A0%E6%9D%90%E4%B8%8A%E6%96%B010%E6%97%A5%E5%86%85%E8%B4%AD%E5%85%A5%E5%8F%AF%E8%8E%B7%E8%B5%A0%E4%BB%BB%E4%B8%80/%E6%89%93%E5%8C%85%E8%B5%A0%20%284%29.png" class="example-img" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7es4l0-qkqn87td/%E3%80%90%E7%B4%A0%E6%9D%90%E8%B5%A0%E3%80%91%E7%B4%A0%E6%9D%90%E4%B8%8A%E6%96%B010%E6%97%A5%E5%86%85%E8%B4%AD%E5%85%A5%E5%8F%AF%E8%8E%B7%E8%B5%A0%E4%BB%BB%E4%B8%80/%E6%89%93%E5%8C%85%E8%B5%A0%20%284%29.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7es4l0-qkqn87td/%E3%80%90%E7%B4%A0%E6%9D%90%E8%B5%A0%E3%80%91%E7%B4%A0%E6%9D%90%E4%B8%8A%E6%96%B010%E6%97%A5%E5%86%85%E8%B4%AD%E5%85%A5%E5%8F%AF%E8%8E%B7%E8%B5%A0%E4%BB%BB%E4%B8%80/%E6%89%93%E5%8C%85%E8%B5%A0%20%285%29.png" class="example-img" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7es4l0-qkqn87td/%E3%80%90%E7%B4%A0%E6%9D%90%E8%B5%A0%E3%80%91%E7%B4%A0%E6%9D%90%E4%B8%8A%E6%96%B010%E6%97%A5%E5%86%85%E8%B4%AD%E5%85%A5%E5%8F%AF%E8%8E%B7%E8%B5%A0%E4%BB%BB%E4%B8%80/%E6%89%93%E5%8C%85%E8%B5%A0%20%285%29.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7es4l0-qkqn87td/%E3%80%90%E7%B4%A0%E6%9D%90%E8%B5%A0%E3%80%91%E7%B4%A0%E6%9D%90%E4%B8%8A%E6%96%B010%E6%97%A5%E5%86%85%E8%B4%AD%E5%85%A5%E5%8F%AF%E8%8E%B7%E8%B5%A0%E4%BB%BB%E4%B8%80/%E6%89%93%E5%8C%85%E8%B5%A0%20%283%29.png" class="example-img" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7es4l0-qkqn87td/%E3%80%90%E7%B4%A0%E6%9D%90%E8%B5%A0%E3%80%91%E7%B4%A0%E6%9D%90%E4%B8%8A%E6%96%B010%E6%97%A5%E5%86%85%E8%B4%AD%E5%85%A5%E5%8F%AF%E8%8E%B7%E8%B5%A0%E4%BB%BB%E4%B8%80/%E6%89%93%E5%8C%85%E8%B5%A0%20%283%29.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7es4l0-qkqn87td/%E3%80%90%E7%B4%A0%E6%9D%90%E8%B5%A0%E3%80%91%E7%B4%A0%E6%9D%90%E4%B8%8A%E6%96%B010%E6%97%A5%E5%86%85%E8%B4%AD%E5%85%A5%E5%8F%AF%E8%8E%B7%E8%B5%A0%E4%BB%BB%E4%B8%80/%E6%89%93%E5%8C%85%E8%B5%A0%20%281%29.png" class="example-img" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7es4l0-qkqn87td/%E3%80%90%E7%B4%A0%E6%9D%90%E8%B5%A0%E3%80%91%E7%B4%A0%E6%9D%90%E4%B8%8A%E6%96%B010%E6%97%A5%E5%86%85%E8%B4%AD%E5%85%A5%E5%8F%AF%E8%8E%B7%E8%B5%A0%E4%BB%BB%E4%B8%80/%E6%89%93%E5%8C%85%E8%B5%A0%20%281%29.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7es4l0-qkqn87td/%E3%80%90%E7%B4%A0%E6%9D%90%E8%B5%A0%E3%80%91%E7%B4%A0%E6%9D%90%E4%B8%8A%E6%96%B010%E6%97%A5%E5%86%85%E8%B4%AD%E5%85%A5%E5%8F%AF%E8%8E%B7%E8%B5%A0%E4%BB%BB%E4%B8%80/%E6%89%93%E5%8C%85%E8%B5%A0%20%282%29.png" class="example-img" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7es4l0-qkqn87td/%E3%80%90%E7%B4%A0%E6%9D%90%E8%B5%A0%E3%80%91%E7%B4%A0%E6%9D%90%E4%B8%8A%E6%96%B010%E6%97%A5%E5%86%85%E8%B4%AD%E5%85%A5%E5%8F%AF%E8%8E%B7%E8%B5%A0%E4%BB%BB%E4%B8%80/%E6%89%93%E5%8C%85%E8%B5%A0%20%282%29.png', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7es4l0-qkqn87td/%E3%80%90%E7%B4%A0%E6%9D%90%E8%B5%A0%E3%80%91%E7%B4%A0%E6%9D%90%E4%B8%8A%E6%96%B010%E6%97%A5%E5%86%85%E8%B4%AD%E5%85%A5%E5%8F%AF%E8%8E%B7%E8%B5%A0%E4%BB%BB%E4%B8%80/%E6%89%93%E5%8C%85%E8%B5%A0%20%281%29.jpeg" class="example-img" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7es4l0-qkqn87td/%E3%80%90%E7%B4%A0%E6%9D%90%E8%B5%A0%E3%80%91%E7%B4%A0%E6%9D%90%E4%B8%8A%E6%96%B010%E6%97%A5%E5%86%85%E8%B4%AD%E5%85%A5%E5%8F%AF%E8%8E%B7%E8%B5%A0%E4%BB%BB%E4%B8%80/%E6%89%93%E5%8C%85%E8%B5%A0%20%281%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"></div>
+      </div>
+
+      <!-- 融合进来的付款提货区域，去掉多余的上边框虚线，并且全部并排 -->
+      <div id="sucai-action-area" style="margin-top: 2rem;">
+        <div class="action-btns btn-row">
+          <button class="action-btn pay-code-btn" id="btn-sucai-pay" data-img="https://s1.tupianyun.cn/autoupload/nj2md/20261108/XXh5/780X440/%E7%B4%A0%E6%9D%90.jpg">查看微信收款码</button>
+          <a href="https://qm.qq.com/q/C6OZNioMak" id="btn-qq" target="_blank" class="action-btn qq">QQ提货</a>
+          <button id="btn-wechat" class="action-btn secondary">微信提货</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 5. 子页面：封面约单 ================= -->
+<div class="page sub-page" id="page-fengmian">
+  <header class="sub-nav">
+    <a href="javascript:void(0)" class="back-home-btn" id="toMainBtn5">返回主站</a>
+    <div class="page-title">封面约单</div>
+    <div style="width: 60px;"></div>
+  </header>
+  <div class="sub-content">
+    <p class="intro-text">匠心制封，定制属于你的故事。<br>点击下方小图可放大预览。</p>
+
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <a href="https://xhslink.cn/o/AMVzSpqBekp" id="fengmian-xhs-link" target="_blank" style="display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--gold); letter-spacing: 0.1em; text-decoration: none; border-bottom: 1px dashed var(--gold); padding-bottom: 0.2rem; transition: color 0.3s;">
+        部分客单展示，更多客单封赏点我查看 <span style="font-size: 1rem;">↗</span>
+      </a>
+    </div>
+
+    <!-- 将按钮区域移入 price-board 内部 -->
+    <div class="price-board">
+      <div class="image-grid" id="grid-fengmian"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/4k6r/1200X1200/%E5%B0%81%E8%B5%8F_%289%29.jpeg" class="example-img" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/4k6r/1200X1200/%E5%B0%81%E8%B5%8F_%289%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7et6zj-rru9h10m/%E5%B0%81%E8%B5%8F/%E5%B0%81%E8%B5%8F%20%288%29.jpeg" class="example-img" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7et6zj-rru9h10m/%E5%B0%81%E8%B5%8F/%E5%B0%81%E8%B5%8F%20%288%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7et6zj-rru9h10m/%E5%B0%81%E8%B5%8F/%E5%B0%81%E8%B5%8F%20%287%29.jpeg" class="example-img" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7et6zj-rru9h10m/%E5%B0%81%E8%B5%8F/%E5%B0%81%E8%B5%8F%20%287%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7et6zj-rru9h10m/%E5%B0%81%E8%B5%8F/%E5%B0%81%E8%B5%8F%20%286%29.jpeg" class="example-img" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7et6zj-rru9h10m/%E5%B0%81%E8%B5%8F/%E5%B0%81%E8%B5%8F%20%286%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7et6zj-rru9h10m/%E5%B0%81%E8%B5%8F/%E5%B0%81%E8%B5%8F%20%285%29.jpeg" class="example-img" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7et6zj-rru9h10m/%E5%B0%81%E8%B5%8F/%E5%B0%81%E8%B5%8F%20%285%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7et6zj-rru9h10m/%E5%B0%81%E8%B5%8F/%E5%B0%81%E8%B5%8F%20%284%29.jpeg" class="example-img" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7et6zj-rru9h10m/%E5%B0%81%E8%B5%8F/%E5%B0%81%E8%B5%8F%20%284%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7et6zj-rru9h10m/%E5%B0%81%E8%B5%8F/%E5%B0%81%E8%B5%8F%20%282%29.jpeg" class="example-img" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7et6zj-rru9h10m/%E5%B0%81%E8%B5%8F/%E5%B0%81%E8%B5%8F%20%282%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"><img src="https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7et6zj-rru9h10m/%E5%B0%81%E8%B5%8F/%E5%B0%81%E8%B5%8F%20%281%29.jpeg" class="example-img" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/folder-mw7et6zj-rru9h10m/%E5%B0%81%E8%B5%8F/%E5%B0%81%E8%B5%8F%20%281%29.jpeg', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='&lt;div class=\'section-note\' style=\'text-align:center; padding: 2rem 0;\'&gt;图片加载失败&lt;/div&gt;'"></div>
+      
+      <!-- 融合进来的付款登记区域，去掉多余的虚线，并且全部并排 -->
+      <div id="fengmian-action-area" style="margin-top: 2rem;">
+        <div class="action-btns btn-row">
+          <button class="action-btn pay-code-btn" id="btn-fengmian-pay" data-img="https://s1.tupianyun.cn/autoupload/nj2md/20261108/cGTg/780X440/%E5%B0%81%E9%9D%A2.jpg">查看微信收款码</button>
+          <a href="https://docs.qq.com/form/page/DVmxoc0hFbVBhY3F6" id="btn-fengmian-reg" target="_blank" class="action-btn secondary">点此登记约单</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 6. 子页面：批量打标 ================= -->
+<div class="page sub-page" id="page-dabiao">
+  <header class="sub-nav">
+    <a href="javascript:void(0)" class="back-home-btn" id="toMainBtn2">返回主站</a>
+    <div class="page-title">批量打标</div>
+    <div style="width: 60px;"></div>
+  </header>
+  <div class="sub-content">
+    <p class="intro-text">明码标价，童叟无欺。<br>点击下方标签查看各项价目明细。</p>
+    <div class="tabs-nav">
+      <button class="tab-btn active" data-target="tab-hui">水印会</button>
+      <button class="tab-btn" data-target="tab-san">散单</button>
+      <button class="tab-btn" data-target="tab-biao">打标</button>
+      <button class="tab-btn" data-target="tab-psd">转 PSD</button>
+      <button class="tab-btn" data-target="tab-cun">预存</button>
+      <button class="tab-btn" data-target="tab-renzhi">任职会</button>
+    </div>
+
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <a href="https://qm.qq.com/q/lPhuMELnJS" target="_blank" style="display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--gold); letter-spacing: 0.1em; text-decoration: none; border-bottom: 1px dashed var(--gold); padding-bottom: 0.2rem; transition: color 0.3s;">
+        联系我 <span style="font-size: 1rem;">↗</span>
+      </a>
+    </div>
+
+    <div class="price-board">
+      <div class="tab-panel active" id="tab-hui">
+        <ul class="price-list" id="list-hui"><li><span class="item-name">期会 or 月会</span><span class="item-price">0.02 / 张</span></li><li><span class="item-name">季会 or 半年会</span><span class="item-price">0.016 / 张</span></li><li><span class="item-name">年会</span><span class="item-price">0.013 / 张</span></li><li><span class="item-name">永会</span><span class="item-price">0.012 / 张</span></li></ul>
+        <div class="section-note">默认拉单群 丨 出图有发图明细 丨 嫖会可作带预览明细（预览图请做好给我）丨 出图请自备psd 转psd按下方价格算</div>
+      </div>
+      <div class="tab-panel" id="tab-san"><ul class="price-list" id="list-san"><li><span class="item-name">水印名片</span><span class="item-price">0.2 / 张</span></li><li><span class="item-name">全屏表情包预览二维码</span><span class="item-price">0.3 / 张</span></li></ul></div>
+      <div class="tab-panel" id="tab-biao"><ul class="price-list" id="list-biao"><li><span class="item-name">机标</span><span class="item-price">0.1 / 张</span></li><li><span class="item-name">手标</span><span class="item-price">0.9 / 张</span></li><li><span class="item-name">双标</span><span class="item-price">1 / 张</span></li><li><span class="item-name">长期合作（找我打标5次以上）</span><span class="item-price">0.6 双标</span></li></ul></div>
+      <div class="tab-panel" id="tab-psd">
+        <ul class="price-list" id="list-psd"><li><span class="item-name">一张含多个配件</span><span class="item-price">0.3 / 张</span></li><li><span class="item-name">一张一个配件</span><span class="item-price">0.2 / 张</span></li><li><span class="item-name">全屏素体</span><span class="item-price">0.2 / 张</span></li><li><span class="item-name">不重叠素体</span><span class="item-price">0.3 / 张</span></li><li><span class="item-name">全屏素体 + 效果</span><span class="item-price">0.5 / 张</span></li></ul>
+        <div class="section-note">模板会嫖会免费转 PSD</div>
+      </div>
+      <div class="tab-panel" id="tab-cun">
+        <div class="pre-grid">
+          <div class="pre-card special" style="border-color: rgba(255,255,255,0.1); background: transparent;"><div class="amount" style="font-size: 0.85rem; color: var(--muted);">小额预存不定期开放</div></div>
+          <div class="pre-card"><div class="amount">存 50</div><div class="bonus">送 5</div></div>
+          <div class="pre-card"><div class="amount">存 100</div><div class="bonus">送 20</div></div>
+        </div>
+        <div class="pre-store-divider">— 大额常驻活动 —</div>
+        <div class="pre-grid">
+          <div class="pre-card"><div class="amount">预存 200</div><div class="bonus">送 40</div></div>
+          <div class="pre-card"><div class="amount">预存 300</div><div class="bonus">送 60</div></div>
+          <div class="pre-card"><div class="amount">预存 400</div><div class="bonus">送 80</div></div>
+          <div class="pre-card"><div class="amount">预存 500</div><div class="bonus">送 100</div></div>
+          <div class="pre-card special"><div class="amount">每预存 100</div><div class="bonus">加送 20</div></div>
+          <div class="pre-card special"><div class="amount">预存 500 超过 5 次以上</div><div class="amount" style="font-size: 0.9rem; color: var(--muted); margin-top: 0.5rem;">享以下特惠</div></div>
+          <div class="pre-card"><div class="amount">预存 800</div><div class="bonus">送 200</div><div class="old-bonus">原送 160</div></div>
+          <div class="pre-card"><div class="amount">预存 1200</div><div class="bonus">送 300</div><div class="old-bonus">原送 240</div></div>
+          <div class="pre-card special"><div class="amount">预存 2000</div><div class="bonus">送 500</div><div class="old-bonus">原送 400</div></div>
+        </div>
+      </div>
+      <div class="tab-panel" id="tab-renzhi">
+        <div class="job-meta"><span>更新日期：2026/6/6</span></div>
+        <div class="job-section-title">已跑路 / 已辞职</div>
+        <div class="job-grid" id="grid-runaway"><div class="job-item runaway">
+          <div class="name">惊蛰永会</div>
+          <div class="note">该po已跑路</div>
+          <div class="note" style="color:var(--muted); font-size:0.75rem;">（半年会结束-永会现在）</div>
+        </div><div class="job-item runaway">
+          <div class="name">离雨永辉</div>
+          <div class="note">该po已跑路</div>
+          <div class="note" style="color:var(--muted); font-size:0.75rem;">（免费会-现在）</div>
+        </div><div class="job-item runaway" style="border-color:rgba(255,255,255,0.1); background:rgba(255,255,255,0.02);">
+          <div class="name" style="color:var(--muted); text-decoration:line-through;">桂雨永会</div>
+          <div class="note" style="color:var(--seal);">（po原因辞职）</div>
+          
+        </div></div>
+        <div class="job-section-title">现任及其他记录</div>
+        <div class="job-grid" id="grid-current"><div class="job-item">
+          <div class="name">小八（JUI）永会</div>
+          <div class="note">（期会-现在）</div>
+        </div><div class="job-item">
+          <div class="name">茜名片永会</div>
+          <div class="note">（接手前单标工作-现在）</div>
+        </div></div>
+        <div class="job-section-title">已完结</div>
+        <div class="job-grid" id="grid-finished"><div class="job-item"><div class="name">Aissk水印</div></div><div class="job-item"><div class="name">吃个橙子</div></div><div class="job-item"><div class="name">蛋水印会</div></div><div class="job-item"><div class="name">桂雨3.0</div></div><div class="job-item"><div class="name">桂雨全屏</div></div><div class="job-item"><div class="name">江傲天半年</div></div><div class="job-item"><div class="name">交警大队</div></div><div class="job-item"><div class="name">金色锄头</div></div><div class="job-item"><div class="name">兰舟渡月预览年</div></div><div class="job-item"><div class="name">兰舟渡月1.0-4.0</div></div><div class="job-item"><div class="name">理想国</div></div><div class="job-item"><div class="name">霖</div></div><div class="job-item"><div class="name">霖4.0</div></div><div class="job-item"><div class="name">泠晚</div></div><div class="job-item"><div class="name">咩铛劳不重叠</div></div><div class="job-item"><div class="name">奈2.0</div></div><div class="job-item"><div class="name">年-大蛋全屏</div></div><div class="job-item"><div class="name">青椒肉丝全屏季</div></div><div class="job-item"><div class="name">汤臣一品</div></div><div class="job-item"><div class="name">甜酥柚子</div></div><div class="job-item"><div class="name">偷偷乐2.0</div></div><div class="job-item"><div class="name">西的会</div></div><div class="job-item"><div class="name">熙の期会4.0+5.0</div></div><div class="job-item"><div class="name">小8期会</div></div><div class="job-item"><div class="name">小菲水印半年会</div></div><div class="job-item"><div class="name">小乐-小水印期</div></div><div class="job-item"><div class="name">小琳的瞳印月会</div></div><div class="job-item"><div class="name">小桐全屏期会</div></div><div class="job-item"><div class="name">小柚养成+1.0</div></div><div class="job-item"><div class="name">印章会</div></div><div class="job-item"><div class="name">永-不循环的缘</div></div><div class="job-item"><div class="name">遇琛半年会</div></div><div class="job-item"><div class="name">御茶小禾半年</div></div><div class="job-item"><div class="name">允+颖水印套组期会</div></div><div class="job-item"><div class="name">允全屏1.0-7.0</div></div><div class="job-item"><div class="name">杂煮期会</div></div><div class="job-item"><div class="name">诸事皆宜</div></div><div class="job-item"><div class="name">咸鸭蛋1.0</div></div><div class="job-item"><div class="name">彤不重叠半年（接手前单标工作）</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 7. 子页面：原创圈门槛 ================= -->
+<div class="page sub-page" id="page-menkan">
+  <header class="sub-nav">
+    <a href="javascript:void(0)" class="back-home-btn" id="toMainBtn3">返回主站</a>
+    <div class="page-title">原创圈门槛</div>
+    <div style="width: 60px;"></div>
+  </header>
+  <div class="sub-content">
+    <div class="account-info">
+      <div><span>大号：</span><strong>48114491</strong></div>
+      <div><span>三次号：</span><strong>1907231414</strong></div>
+    </div>
+    <div class="total-amount-wrap">
+      <div>本站记录合计金额：<span class="total-num" id="grand-total">¥21823.49</span></div>
+      <div class="total-note">本站收录为能找到记录的消费 其他未记录的或部分跑路未记录以及超上古消费不在收录中</div>
+    </div>
+    <div class="tabs-nav" id="menkan-tabs">
+      <button class="tab-btn active" data-target="mk-nianyong">年永<span class="tab-money" id="sum-nianyong">¥9214.00</span></button>
+      <button class="tab-btn" data-target="mk-taohui">套会<span class="tab-money" id="sum-taohui">¥1677.00</span></button>
+      <button class="tab-btn" data-target="mk-sucai">素材模板<span class="tab-money" id="sum-sucai">¥3683.00</span></button>
+      <button class="tab-btn" data-target="mk-dingzhi">定制会<span class="tab-money" id="sum-dingzhi">¥243.00</span></button>
+      <button class="tab-btn" data-target="mk-chegao">车稿<span class="tab-money" id="sum-chegao">¥5832.69</span></button>
+      <button class="tab-btn" data-target="mk-qita">其他<span class="tab-money" id="sum-qita">¥1173.80</span></button>
+      <button class="tab-btn screenshot-btn" onclick="window.open('https://docs.qq.com/sheet/DVmNCWVB1Z0hWd25t?tab=6udk8j', '_blank')">截图版<span class="tab-money">↗</span></button>
+    </div>
+    <div class="price-board">
+      <div class="tab-panel active" id="mk-nianyong"><div class="door-grid"><div class="door-item"><span class="name">GloriAsh</span><span class="price">489</span></div><div class="door-item"><span class="name">半见</span><span class="price">783</span></div><div class="door-item"><span class="name">黑风</span><span class="price">398</span></div><div class="door-item"><span class="name">惊蛰永</span><span class="price">248</span></div><div class="door-item"><span class="name">聊聊</span><span class="price">138</span></div><div class="door-item"><span class="name">曼曼</span><span class="price">88</span></div><div class="door-item"><span class="name">喵呜</span><span class="price">308</span></div><div class="door-item"><span class="name">木栖</span><span class="price">128</span></div><div class="door-item"><span class="name">奈落</span><span class="price">188</span></div><div class="door-item"><span class="name">千鸟</span><span class="price">288</span></div><div class="door-item"><span class="name">青途安</span><span class="price">308</span></div><div class="door-item"><span class="name">三土喵</span><span class="price">218</span></div><div class="door-item"><span class="name">土豆</span><span class="price">238</span></div><div class="door-item"><span class="name">晚安</span><span class="price">498</span></div><div class="door-item"><span class="name">文星</span><span class="price">758</span></div><div class="door-item"><span class="name">小灿</span><span class="price">450</span></div><div class="door-item"><span class="name">晓山青</span><span class="price">648</span></div><div class="door-item"><span class="name">馨馨子</span><span class="price">458</span></div><div class="door-item"><span class="name">雪糯米</span><span class="price">228</span></div><div class="door-item"><span class="name">铱铱</span><span class="price">418</span></div><div class="door-item"><span class="name">玉子</span><span class="price">128</span></div><div class="door-item"><span class="name">桌子</span><span class="price">198</span></div><div class="door-item"><span class="name">辣条</span><span class="price">138</span></div><div class="door-item"><span class="name">搂你裤头</span><span class="price">128</span></div><div class="door-item"><span class="name">美子</span><span class="price">108</span></div><div class="door-item"><span class="name">猛龙放枪</span><span class="price">118</span></div><div class="door-item"><span class="name">命鲤</span><span class="price">88</span></div><div class="door-item"><span class="name">清洛</span><span class="price">128</span></div><div class="door-item"><span class="name">咩咩椰中</span><span class="price">518</span></div><div class="door-item"><span class="name">清洛摸鱼年</span><span class="price">66</span></div><div class="door-item"><span class="name">小8永</span><span class="price">198</span></div><div class="door-item"><span class="name">了了年</span><span class="price">120</span></div></div></div>
+      <div class="tab-panel" id="mk-taohui"><div class="door-grid"><div class="door-item"><span class="name">糯米团</span><span class="price">60</span></div><div class="door-item"><span class="name">情头套会-联合</span><span class="price">52</span></div><div class="door-item"><span class="name">梨子</span><span class="price">52</span></div><div class="door-item"><span class="name">动物-联合</span><span class="price">30</span></div><div class="door-item"><span class="name">热水</span><span class="price">29.9</span></div><div class="door-item"><span class="name">阿尘</span><span class="price">30</span></div><div class="door-item"><span class="name">氏朽</span><span class="price">26.9</span></div><div class="door-item"><span class="name">聊聊</span><span class="price">35</span></div><div class="door-item"><span class="name">负雪行</span><span class="price">33.3</span></div><div class="door-item"><span class="name">错涂-联合</span><span class="price">48</span></div><div class="door-item"><span class="name">猫撞撞1.0</span><span class="price">20</span></div><div class="door-item"><span class="name">青禾</span><span class="price">20</span></div><div class="door-item"><span class="name">进宝</span><span class="price">18</span></div><div class="door-item"><span class="name">F4-联合</span><span class="price">35</span></div><div class="door-item"><span class="name">卜兔1.0</span><span class="price">25</span></div><div class="door-item"><span class="name">卜兔2.0</span><span class="price">19.9</span></div><div class="door-item"><span class="name">卜兔3.0</span><span class="price">30</span></div><div class="door-item"><span class="name">卜兔4.0</span><span class="price">39.9</span></div><div class="door-item"><span class="name">卜兔5.0</span><span class="price">27.9</span></div><div class="door-item"><span class="name">小馨</span><span class="price">30</span></div><div class="door-item"><span class="name">烦死了-联合</span><span class="price">40</span></div><div class="door-item"><span class="name">早君涂糯-联合</span><span class="price">39</span></div><div class="door-item"><span class="name">春日联合</span><span class="price">39</span></div><div class="door-item"><span class="name">碎</span><span class="price">35</span></div><div class="door-item"><span class="name">良良</span><span class="price">29.9</span></div><div class="door-item"><span class="name">霜雪明棠-联合</span><span class="price">52</span></div><div class="door-item"><span class="name">盲盒-联合</span><span class="price">55</span></div><div class="door-item"><span class="name">三里情头-联合</span><span class="price">35</span></div><div class="door-item"><span class="name">乔闹闹</span><span class="price">30</span></div><div class="door-item"><span class="name">禄</span><span class="price">19</span></div><div class="door-item"><span class="name">白糖酥饼</span><span class="price">25</span></div><div class="door-item"><span class="name">玉子</span><span class="price">30</span></div><div class="door-item"><span class="name">清洛</span><span class="price">25</span></div><div class="door-item"><span class="name">潘潘</span><span class="price">52</span></div><div class="door-item"><span class="name">鸿雪</span><span class="price">24</span></div><div class="door-item"><span class="name">民国初恋-联合</span><span class="price">19.9</span></div><div class="door-item"><span class="name">猫撞撞2.0</span><span class="price">30</span></div><div class="door-item"><span class="name">猫撞撞3.0</span><span class="price">30</span></div><div class="door-item"><span class="name">墨凉</span><span class="price">35</span></div><div class="door-item"><span class="name">年年</span><span class="price">16.6</span></div><div class="door-item"><span class="name">张三</span><span class="price">19.9</span></div><div class="door-item"><span class="name">行星-联合</span><span class="price">30</span></div><div class="door-item"><span class="name">算了吧-联合</span><span class="price">35</span></div><div class="door-item"><span class="name">吐司</span><span class="price">29.9</span></div><div class="door-item"><span class="name">阿言</span><span class="price">18</span></div><div class="door-item"><span class="name">重火</span><span class="price">50</span></div><div class="door-item"><span class="name">桃子</span><span class="price">20</span></div><div class="door-item"><span class="name">美子</span><span class="price">25</span></div><div class="door-item"><span class="name">排骨小包</span><span class="price">42</span></div><div class="door-item"><span class="name">兔兔</span><span class="price">35</span></div><div class="door-item"><span class="name">AIKO</span><span class="price">30</span></div><div class="door-item"><span class="name">闲月</span><span class="price">18</span></div></div></div>
+      <div class="tab-panel" id="mk-sucai"><div class="door-grid"><div class="door-item"><span class="name">kiki底纹大期</span><span class="price">88</span></div><div class="door-item"><span class="name">Pigki'Banli 底纹会1.0</span><span class="price">88</span></div><div class="door-item"><span class="name">Pigki'Banli 底纹会1.0</span><span class="price">88</span></div><div class="door-item"><span class="name">纪日漫不重叠</span><span class="price">55</span></div><div class="door-item"><span class="name">小1边角料年</span><span class="price">191</span></div><div class="door-item"><span class="name">璇古稿边角料</span><span class="price">55</span></div><div class="door-item"><span class="name">有诗不重叠</span><span class="price">150</span></div><div class="door-item"><span class="name">有诗男用</span><span class="price">80</span></div><div class="door-item"><span class="name">芝emo套组年</span><span class="price">260</span></div><div class="door-item"><span class="name">芷不重叠</span><span class="price">26</span></div><div class="door-item"><span class="name">奈小套组永</span><span class="price">588</span></div><div class="door-item"><span class="name">奈情侣大期</span><span class="price">138</span></div><div class="door-item"><span class="name">未命名 古稿边角料期</span><span class="price">35</span></div><div class="door-item"><span class="name">格全屏年</span><span class="price">303</span></div><div class="door-item"><span class="name">钱古风套组年</span><span class="price">358</span></div><div class="door-item"><span class="name">希二维码</span><span class="price">148</span></div><div class="door-item"><span class="name">芝晴合开</span><span class="price">85</span></div><div class="door-item"><span class="name">密集全屏</span><span class="price">45</span></div><div class="door-item"><span class="name">阮眠全屏懒宝宝</span><span class="price">100</span></div><div class="door-item"><span class="name">风格全屏7.0-9.0</span><span class="price">32</span></div><div class="door-item"><span class="name">手写小水印1-5期</span><span class="price">140</span></div><div class="door-item"><span class="name">椰浮雕全屏大期</span><span class="price">75</span></div><div class="door-item"><span class="name">瑜不重叠2.0</span><span class="price">25</span></div><div class="door-item"><span class="name">希不重叠7.0</span><span class="price">52</span></div><div class="door-item"><span class="name">板栗单购模板</span><span class="price">40</span></div><div class="door-item"><span class="name">有诗密集</span><span class="price">30</span></div><div class="door-item"><span class="name">岩古稿大期</span><span class="price">140</span></div><div class="door-item"><span class="name">#lix李笑*底素组1.0</span><span class="price">25</span></div><div class="door-item"><span class="name">#lix李笑*底素组2.0</span><span class="price">25</span></div><div class="door-item"><span class="name">纪绾表情包</span><span class="price">114</span></div><div class="door-item"><span class="name">Yin风格永</span><span class="price">13</span></div><div class="door-item"><span class="name">婧の自截一体框季4.0</span><span class="price">25</span></div><div class="door-item"><span class="name">课程表1.0</span><span class="price">13</span></div><div class="door-item"><span class="name">姜昕黑色亮晶晶 手绘壁纸1.0</span><span class="price">13</span></div><div class="door-item"><span class="name">姜昕黑色亮晶晶手绘名片大期</span><span class="price">40</span></div></div></div>
+      <div class="tab-panel" id="mk-dingzhi"><div class="door-grid"><div class="door-item"><span class="name">爱瑜2.0</span><span class="price">20</span></div><div class="door-item"><span class="name">呆呆猫</span><span class="price">8</span></div><div class="door-item"><span class="name">果冻卷</span><span class="price">15</span></div><div class="door-item"><span class="name">库洛米</span><span class="price">18</span></div><div class="door-item"><span class="name">落樱小镇</span><span class="price">5</span></div><div class="door-item"><span class="name">年年有瑜</span><span class="price">16</span></div><div class="door-item"><span class="name">琪死小莹啦10</span><span class="price">10</span></div><div class="door-item"><span class="name">涩丽娅</span><span class="price">5</span></div><div class="door-item"><span class="name">小樱日记</span><span class="price">7</span></div><div class="door-item"><span class="name">小瑜包</span><span class="price">20</span></div><div class="door-item"><span class="name">小瑜干</span><span class="price">15</span></div><div class="door-item"><span class="name">小瑜降临</span><span class="price">16</span></div><div class="door-item"><span class="name">小瑜丸</span><span class="price">10</span></div><div class="door-item"><span class="name">樱什么樱</span><span class="price">6</span></div><div class="door-item"><span class="name">小桃小丸子</span><span class="price">27</span></div><div class="door-item"><span class="name">尤妍</span><span class="price">20</span></div><div class="door-item"><span class="name">又见冬瑜</span><span class="price">15</span></div><div class="door-item"><span class="name">鸳鸯锅</span><span class="price">10</span></div></div></div>
+      <div class="tab-panel" id="mk-chegao"><div class="car-grid"><div class="car-item">
+            <span class="name" title="GloriAsh">GloriAsh</span>
+            <span class="desc" title="永劫胡桃蝶梦">永劫胡桃蝶梦</span>
+            <span class="price">26.89</span>
+          </div><div class="car-item">
+            <span class="name" title="风吹">风吹</span>
+            <span class="desc" title="永劫季沧海">永劫季沧海</span>
+            <span class="price">16.78</span>
+          </div><div class="car-item">
+            <span class="name" title="是木">是木</span>
+            <span class="desc" title="永劫无尘胡桃">永劫无尘胡桃</span>
+            <span class="price">28.17</span>
+          </div><div class="car-item">
+            <span class="name" title="铱铱">铱铱</span>
+            <span class="desc" title="lol娜美">lol娜美</span>
+            <span class="price">31</span>
+          </div><div class="car-item">
+            <span class="name" title="理理">理理</span>
+            <span class="desc" title="永劫妖刀姬">永劫妖刀姬</span>
+            <span class="price">6</span>
+          </div><div class="car-item">
+            <span class="name" title="霍祺">霍祺</span>
+            <span class="desc" title="永劫胡桃">永劫胡桃</span>
+            <span class="price">9.42</span>
+          </div><div class="car-item">
+            <span class="name" title="多多">多多</span>
+            <span class="desc" title="永劫水火">永劫水火</span>
+            <span class="price">90</span>
+          </div><div class="car-item">
+            <span class="name" title="霍霍">霍霍</span>
+            <span class="desc" title="永劫jk胡桃">永劫jk胡桃</span>
+            <span class="price">6.95</span>
+          </div><div class="car-item">
+            <span class="name" title="狂暴鲨鱼">狂暴鲨鱼</span>
+            <span class="desc" title="永劫胡桃落英">永劫胡桃落英</span>
+            <span class="price">8.94</span>
+          </div><div class="car-item">
+            <span class="name" title="大鱼">大鱼</span>
+            <span class="desc" title="永劫胡桃">永劫胡桃</span>
+            <span class="price">14.71</span>
+          </div><div class="car-item">
+            <span class="name" title="霍霍">霍霍</span>
+            <span class="desc" title="永劫顾清寒">永劫顾清寒</span>
+            <span class="price">8</span>
+          </div><div class="car-item">
+            <span class="name" title="小羊">小羊</span>
+            <span class="desc" title="永劫jk胡桃">永劫jk胡桃</span>
+            <span class="price">5</span>
+          </div><div class="car-item">
+            <span class="name" title="GloriAsh">GloriAsh</span>
+            <span class="desc" title="永劫日道胡桃">永劫日道胡桃</span>
+            <span class="price">24.75</span>
+          </div><div class="car-item">
+            <span class="name" title="汐子">汐子</span>
+            <span class="desc" title="永劫胡桃">永劫胡桃</span>
+            <span class="price">16.39</span>
+          </div><div class="car-item">
+            <span class="name" title="通心粉">通心粉</span>
+            <span class="desc" title="永劫胡桃">永劫胡桃</span>
+            <span class="price">7.47</span>
+          </div><div class="car-item">
+            <span class="name" title="情愿">情愿</span>
+            <span class="desc" title="永劫无尘胡桃">永劫无尘胡桃</span>
+            <span class="price">37.17</span>
+          </div><div class="car-item">
+            <span class="name" title="夏沫">夏沫</span>
+            <span class="desc" title="季莹莹">季莹莹</span>
+            <span class="price">7.53</span>
+          </div><div class="car-item">
+            <span class="name" title="腿梓">腿梓</span>
+            <span class="desc" title="jk胡桃">jk胡桃</span>
+            <span class="price">7.26</span>
+          </div><div class="car-item">
+            <span class="name" title="希子">希子</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">17.65</span>
+          </div><div class="car-item">
+            <span class="name" title="小辣辣">小辣辣</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">19.39</span>
+          </div><div class="car-item">
+            <span class="name" title="流年">流年</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">29.41</span>
+          </div><div class="car-item">
+            <span class="name" title="十日浪">十日浪</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">17.34</span>
+          </div><div class="car-item">
+            <span class="name" title="又野">又野</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">14.6</span>
+          </div><div class="car-item">
+            <span class="name" title="风吹">风吹</span>
+            <span class="desc" title="尘桃">尘桃</span>
+            <span class="price">28.8</span>
+          </div><div class="car-item">
+            <span class="name" title="灯年">灯年</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">8.5</span>
+          </div><div class="car-item">
+            <span class="name" title="三狗">三狗</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">8.67</span>
+          </div><div class="car-item">
+            <span class="name" title="罐头">罐头</span>
+            <span class="desc" title="岳山胡桃">岳山胡桃</span>
+            <span class="price">12.25</span>
+          </div><div class="car-item">
+            <span class="name" title="胡桃指针">胡桃指针</span>
+            <span class="desc" title="鼠标指针">鼠标指针</span>
+            <span class="price">4.2</span>
+          </div><div class="car-item">
+            <span class="name" title="缓缓">缓缓</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">8.95</span>
+          </div><div class="car-item">
+            <span class="name" title="阿斯">阿斯</span>
+            <span class="desc" title="nono">nono</span>
+            <span class="price">8</span>
+          </div><div class="car-item">
+            <span class="name" title="Aenn">Aenn</span>
+            <span class="desc" title="胡桃半身">胡桃半身</span>
+            <span class="price">6.87</span>
+          </div><div class="car-item">
+            <span class="name" title="FF">FF</span>
+            <span class="desc" title="胡为沈妙">胡为沈妙</span>
+            <span class="price">17.47</span>
+          </div><div class="car-item">
+            <span class="name" title="GloriAsh">GloriAsh</span>
+            <span class="desc" title="胡桃竖插-定金">胡桃竖插-定金</span>
+            <span class="price">20</span>
+          </div><div class="car-item">
+            <span class="name" title="竖枝">竖枝</span>
+            <span class="desc" title="排单定金">排单定金</span>
+            <span class="price">15</span>
+          </div><div class="car-item">
+            <span class="name" title="奈奈">奈奈</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">11</span>
+          </div><div class="car-item">
+            <span class="name" title="桃子小橙">桃子小橙</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">11</span>
+          </div><div class="car-item">
+            <span class="name" title="波梨">波梨</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">10.5</span>
+          </div><div class="car-item">
+            <span class="name" title="逻辑猫">逻辑猫</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">7.8</span>
+          </div><div class="car-item">
+            <span class="name" title="莫言">莫言</span>
+            <span class="desc" title="胡桃表情包">胡桃表情包</span>
+            <span class="price">3.86</span>
+          </div><div class="car-item">
+            <span class="name" title="jk桃全身">jk桃全身</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">5.85</span>
+          </div><div class="car-item">
+            <span class="name" title="内内">内内</span>
+            <span class="desc" title="尘桃">尘桃</span>
+            <span class="price">80</span>
+          </div><div class="car-item">
+            <span class="name" title="小艾">小艾</span>
+            <span class="desc" title="性转冰女+胡桃色色">性转冰女+胡桃色色</span>
+            <span class="price">13</span>
+          </div><div class="car-item">
+            <span class="name" title="一">一</span>
+            <span class="desc" title="胡桃输入法定金">胡桃输入法定金</span>
+            <span class="price">7</span>
+          </div><div class="car-item">
+            <span class="name" title="后妈">后妈</span>
+            <span class="desc" title="沈妙腓腓">沈妙腓腓</span>
+            <span class="price">16</span>
+          </div><div class="car-item">
+            <span class="name" title="小熊">小熊</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">11.51</span>
+          </div><div class="car-item">
+            <span class="name" title="饼饼一刀">饼饼一刀</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">25.8</span>
+          </div><div class="car-item">
+            <span class="name" title="chic">chic</span>
+            <span class="desc" title="玉玲珑">玉玲珑</span>
+            <span class="price">16.63</span>
+          </div><div class="car-item">
+            <span class="name" title="菜菜">菜菜</span>
+            <span class="desc" title="季莹莹">季莹莹</span>
+            <span class="price">25.2</span>
+          </div><div class="car-item">
+            <span class="name" title="云朵">云朵</span>
+            <span class="desc" title="胡桃素材">胡桃素材</span>
+            <span class="price">10</span>
+          </div><div class="car-item">
+            <span class="name" title="MC">MC</span>
+            <span class="desc" title="胡为胡桃">胡为胡桃</span>
+            <span class="price">28.5</span>
+          </div><div class="car-item">
+            <span class="name" title="弥芥子">弥芥子</span>
+            <span class="desc" title="全身">全身</span>
+            <span class="price">16.67</span>
+          </div><div class="car-item">
+            <span class="name" title="果酱">果酱</span>
+            <span class="desc" title="水娘火男">水娘火男</span>
+            <span class="price">34</span>
+          </div><div class="car-item">
+            <span class="name" title="猫玖">猫玖</span>
+            <span class="desc" title="永恩阿狸">永恩阿狸</span>
+            <span class="price">37.37</span>
+          </div><div class="car-item">
+            <span class="name" title="枫叶">枫叶</span>
+            <span class="desc" title="玉剑奶妈">玉剑奶妈</span>
+            <span class="price">11.52</span>
+          </div><div class="car-item">
+            <span class="name" title="小嘉">小嘉</span>
+            <span class="desc" title="胡桃腿腿">胡桃腿腿</span>
+            <span class="price">11.5</span>
+          </div><div class="car-item">
+            <span class="name" title="鱼骨头">鱼骨头</span>
+            <span class="desc" title="吴e凡兄妹">吴e凡兄妹</span>
+            <span class="price">21.6</span>
+          </div><div class="car-item">
+            <span class="name" title="茶也子">茶也子</span>
+            <span class="desc" title="白丝胡桃">白丝胡桃</span>
+            <span class="price">23.84</span>
+          </div><div class="car-item">
+            <span class="name" title="鸦雀枝头">鸦雀枝头</span>
+            <span class="desc" title="无尘">无尘</span>
+            <span class="price">10.7</span>
+          </div><div class="car-item">
+            <span class="name" title="咩咩">咩咩</span>
+            <span class="desc" title="灵魂莲华">灵魂莲华</span>
+            <span class="price">35</span>
+          </div><div class="car-item">
+            <span class="name" title="大鱼">大鱼</span>
+            <span class="desc" title="尘桃">尘桃</span>
+            <span class="price">20.91</span>
+          </div><div class="car-item">
+            <span class="name" title="梦秦">梦秦</span>
+            <span class="desc" title="霞">霞</span>
+            <span class="price">13.5</span>
+          </div><div class="car-item">
+            <span class="name" title="葵酉">葵酉</span>
+            <span class="desc" title="金克斯">金克斯</span>
+            <span class="price">17.2</span>
+          </div><div class="car-item">
+            <span class="name" title="兰蘅">兰蘅</span>
+            <span class="desc" title="殷紫萍">殷紫萍</span>
+            <span class="price">25.7</span>
+          </div><div class="car-item">
+            <span class="name" title="chic">chic</span>
+            <span class="desc" title="摩羯胡桃">摩羯胡桃</span>
+            <span class="price">20.5</span>
+          </div><div class="car-item">
+            <span class="name" title="理理">理理</span>
+            <span class="desc" title="玉剑奶妈">玉剑奶妈</span>
+            <span class="price">14.5</span>
+          </div><div class="car-item">
+            <span class="name" title="不知道">不知道</span>
+            <span class="desc" title="星守佐伊">星守佐伊</span>
+            <span class="price">13.5</span>
+          </div><div class="car-item">
+            <span class="name" title="不知道">不知道</span>
+            <span class="desc" title="卡莎原皮">卡莎原皮</span>
+            <span class="price">13.5</span>
+          </div><div class="car-item">
+            <span class="name" title="kiyo">kiyo</span>
+            <span class="desc" title="泳池璐璐">泳池璐璐</span>
+            <span class="price">19.2</span>
+          </div><div class="car-item">
+            <span class="name" title="爱莉">爱莉</span>
+            <span class="desc" title="光明霞洛">光明霞洛</span>
+            <span class="price">7</span>
+          </div><div class="car-item">
+            <span class="name" title="爱莉">爱莉</span>
+            <span class="desc" title="奶妈霞">奶妈霞</span>
+            <span class="price">1.4</span>
+          </div><div class="car-item">
+            <span class="name" title="桃">桃</span>
+            <span class="desc" title="永劫全英雄水印">永劫全英雄水印</span>
+            <span class="price">36.8</span>
+          </div><div class="car-item">
+            <span class="name" title="鱼骨头">鱼骨头</span>
+            <span class="desc" title="黑夜使者奶妈">黑夜使者奶妈</span>
+            <span class="price">23.1</span>
+          </div><div class="car-item">
+            <span class="name" title="春日青">春日青</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">19.7</span>
+          </div><div class="car-item">
+            <span class="name" title="灯灯">灯灯</span>
+            <span class="desc" title="吴e凡兄妹">吴e凡兄妹</span>
+            <span class="price">41</span>
+          </div><div class="car-item">
+            <span class="name" title="奶霜">奶霜</span>
+            <span class="desc" title="摩羯胡桃输入法">摩羯胡桃输入法</span>
+            <span class="price">6.75</span>
+          </div><div class="car-item">
+            <span class="name" title="鸭脖">鸭脖</span>
+            <span class="desc" title="胡为沈妙">胡为沈妙</span>
+            <span class="price">26.5</span>
+          </div><div class="car-item">
+            <span class="name" title="小时">小时</span>
+            <span class="desc" title="胡为紫萍摸鱼">胡为紫萍摸鱼</span>
+            <span class="price">29.91</span>
+          </div><div class="car-item">
+            <span class="name" title="咩咩">咩咩</span>
+            <span class="desc" title="拉克丝">拉克丝</span>
+            <span class="price">34.75</span>
+          </div><div class="car-item">
+            <span class="name" title="西西">西西</span>
+            <span class="desc" title="卡莎全身横插">卡莎全身横插</span>
+            <span class="price">42.5</span>
+          </div><div class="car-item">
+            <span class="name" title="西兰花">西兰花</span>
+            <span class="desc" title="索拉卡">索拉卡</span>
+            <span class="price">24.2</span>
+          </div><div class="car-item">
+            <span class="name" title="N酱">N酱</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">28.5</span>
+          </div><div class="car-item">
+            <span class="name" title="异刺鲨">异刺鲨</span>
+            <span class="desc" title="尘桃">尘桃</span>
+            <span class="price">19.25</span>
+          </div><div class="car-item">
+            <span class="name" title="14">14</span>
+            <span class="desc" title="冰奶">冰奶</span>
+            <span class="price">19.6</span>
+          </div><div class="car-item">
+            <span class="name" title="桂雨熊">桂雨熊</span>
+            <span class="desc" title="情人节风女">情人节风女</span>
+            <span class="price">26.6</span>
+          </div><div class="car-item">
+            <span class="name" title="甜心">甜心</span>
+            <span class="desc" title="索拉卡">索拉卡</span>
+            <span class="price">18.5</span>
+          </div><div class="car-item">
+            <span class="name" title="酸奶">酸奶</span>
+            <span class="desc" title="至臻彩霞">至臻彩霞</span>
+            <span class="price">10.8</span>
+          </div><div class="car-item">
+            <span class="name" title="686">686</span>
+            <span class="desc" title="霞奶妈">霞奶妈</span>
+            <span class="price">20</span>
+          </div><div class="car-item">
+            <span class="name" title="slww">slww</span>
+            <span class="desc" title="魔女娜美">魔女娜美</span>
+            <span class="price">27.7</span>
+          </div><div class="car-item">
+            <span class="name" title="理理">理理</span>
+            <span class="desc" title="黑洞金克斯">黑洞金克斯</span>
+            <span class="price">8.5</span>
+          </div><div class="car-item">
+            <span class="name" title="酸奶">酸奶</span>
+            <span class="desc" title="格温">格温</span>
+            <span class="price">13.5</span>
+          </div><div class="car-item">
+            <span class="name" title="14">14</span>
+            <span class="desc" title="光明霞">光明霞</span>
+            <span class="price">19.6</span>
+          </div><div class="car-item">
+            <span class="name" title="菇菇">菇菇</span>
+            <span class="desc" title="胡桃？">胡桃？</span>
+            <span class="price">26.98</span>
+          </div><div class="car-item">
+            <span class="name" title="朝雾和阳">朝雾和阳</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">16.55</span>
+          </div><div class="car-item">
+            <span class="name" title="boli">boli</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">9.33</span>
+          </div><div class="car-item">
+            <span class="name" title="秋白">秋白</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">10.56</span>
+          </div><div class="car-item">
+            <span class="name" title="阿斯">阿斯</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">9.78</span>
+          </div><div class="car-item">
+            <span class="name" title="霜奶">霜奶</span>
+            <span class="desc" title="金克斯">金克斯</span>
+            <span class="price">13</span>
+          </div><div class="car-item">
+            <span class="name" title="不记年">不记年</span>
+            <span class="desc" title="玉剑奶妈">玉剑奶妈</span>
+            <span class="price">20.5</span>
+          </div><div class="car-item">
+            <span class="name" title="不知道">不知道</span>
+            <span class="desc" title="悲伤猫猫头">悲伤猫猫头</span>
+            <span class="price">14.5</span>
+          </div><div class="car-item">
+            <span class="name" title="爱莉">爱莉</span>
+            <span class="desc" title="情人节霞洛">情人节霞洛</span>
+            <span class="price">1.21</span>
+          </div><div class="car-item">
+            <span class="name" title="爱莉">爱莉</span>
+            <span class="desc" title="冰奶永恒霞">冰奶永恒霞</span>
+            <span class="price">2</span>
+          </div><div class="car-item">
+            <span class="name" title="爱莉">爱莉</span>
+            <span class="desc" title="小樱知世">小樱知世</span>
+            <span class="price">2.5</span>
+          </div><div class="car-item">
+            <span class="name" title="不知道">不知道</span>
+            <span class="desc" title="冰雪节璐璐">冰雪节璐璐</span>
+            <span class="price">6.2</span>
+          </div><div class="car-item">
+            <span class="name" title="14">14</span>
+            <span class="desc" title="玉剑奶妈">玉剑奶妈</span>
+            <span class="price">19.6</span>
+          </div><div class="car-item">
+            <span class="name" title="吖丝">吖丝</span>
+            <span class="desc" title="冰奶">冰奶</span>
+            <span class="price">16.8</span>
+          </div><div class="car-item">
+            <span class="name" title="小林">小林</span>
+            <span class="desc" title="迦南">迦南</span>
+            <span class="price">12.04</span>
+          </div><div class="car-item">
+            <span class="name" title="镇山虎">镇山虎</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">40.5</span>
+          </div><div class="car-item">
+            <span class="name" title="鱼骨头">鱼骨头</span>
+            <span class="desc" title="玉剑风女">玉剑风女</span>
+            <span class="price">8.3</span>
+          </div><div class="car-item">
+            <span class="name" title="兔兔子">兔兔子</span>
+            <span class="desc" title="情风">情风</span>
+            <span class="price">30.8</span>
+          </div><div class="car-item">
+            <span class="name" title="青定">青定</span>
+            <span class="desc" title="胡桃半身定金">胡桃半身定金</span>
+            <span class="price">12.9</span>
+          </div><div class="car-item">
+            <span class="name" title="霖桥">霖桥</span>
+            <span class="desc" title="摩羯胡桃">摩羯胡桃</span>
+            <span class="price">13.77</span>
+          </div><div class="car-item">
+            <span class="name" title="桂雨">桂雨</span>
+            <span class="desc" title="胡桃+通用3层不重叠">胡桃+通用3层不重叠</span>
+            <span class="price">11</span>
+          </div><div class="car-item">
+            <span class="name" title="小蛋糕的">小蛋糕的</span>
+            <span class="desc" title="库洛米">库洛米</span>
+            <span class="price">22.67</span>
+          </div><div class="car-item">
+            <span class="name" title="阿斯">阿斯</span>
+            <span class="desc" title="呆呆鲨腿腿">呆呆鲨腿腿</span>
+            <span class="price">8.1</span>
+          </div><div class="car-item">
+            <span class="name" title="卷月">卷月</span>
+            <span class="desc" title="佐伊">佐伊</span>
+            <span class="price">19.3</span>
+          </div><div class="car-item">
+            <span class="name" title="阿果">阿果</span>
+            <span class="desc" title="泳池女警">泳池女警</span>
+            <span class="price">26</span>
+          </div><div class="car-item">
+            <span class="name" title="slww">slww</span>
+            <span class="desc" title="佐伊">佐伊</span>
+            <span class="price">28.5</span>
+          </div><div class="car-item">
+            <span class="name" title="吖丝">吖丝</span>
+            <span class="desc" title="格温">格温</span>
+            <span class="price">16.8</span>
+          </div><div class="car-item">
+            <span class="name" title="理理">理理</span>
+            <span class="desc" title="奶妈">奶妈</span>
+            <span class="price">18.5</span>
+          </div><div class="car-item">
+            <span class="name" title="kiyo">kiyo</span>
+            <span class="desc" title="冰雪节露露">冰雪节露露</span>
+            <span class="price">19.2</span>
+          </div><div class="car-item">
+            <span class="name" title="奈奈">奈奈</span>
+            <span class="desc" title="edg猫">edg猫</span>
+            <span class="price">14.7</span>
+          </div><div class="car-item">
+            <span class="name" title="686">686</span>
+            <span class="desc" title="女警">女警</span>
+            <span class="price">19</span>
+          </div><div class="car-item">
+            <span class="name" title="小飞兔">小飞兔</span>
+            <span class="desc" title="isojett">isojett</span>
+            <span class="price">10.5</span>
+          </div><div class="car-item">
+            <span class="name" title="小羽入">小羽入</span>
+            <span class="desc" title="永狸">永狸</span>
+            <span class="price">21.5</span>
+          </div><div class="car-item">
+            <span class="name" title="猫撞撞">猫撞撞</span>
+            <span class="desc" title="女警凯隐">女警凯隐</span>
+            <span class="price">20.8</span>
+          </div><div class="car-item">
+            <span class="name" title="猫撞撞">猫撞撞</span>
+            <span class="desc" title="星守卡莎情猫">星守卡莎情猫</span>
+            <span class="price">18.3</span>
+          </div><div class="car-item">
+            <span class="name" title="切橙">切橙</span>
+            <span class="desc" title="腥红之月阿卡丽">腥红之月阿卡丽</span>
+            <span class="price">16</span>
+          </div><div class="car-item">
+            <span class="name" title="不知道">不知道</span>
+            <span class="desc" title="凯琴">凯琴</span>
+            <span class="price">27.54</span>
+          </div><div class="car-item">
+            <span class="name" title="莓莓">莓莓</span>
+            <span class="desc" title="胡桃自我介绍">胡桃自我介绍</span>
+            <span class="price">7.5</span>
+          </div><div class="car-item">
+            <span class="name" title="GloriAsh">GloriAsh</span>
+            <span class="desc" title="竖插第二波">竖插第二波</span>
+            <span class="price">20</span>
+          </div><div class="car-item">
+            <span class="name" title="极乐景">极乐景</span>
+            <span class="desc" title="尘桃">尘桃</span>
+            <span class="price">11.09</span>
+          </div><div class="car-item">
+            <span class="name" title="兔圆">兔圆</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">9.25</span>
+          </div><div class="car-item">
+            <span class="name" title="徐循">徐循</span>
+            <span class="desc" title="冰桃">冰桃</span>
+            <span class="price">22</span>
+          </div><div class="car-item">
+            <span class="name" title="牙牙">牙牙</span>
+            <span class="desc" title="万圣节蜘蛛">万圣节蜘蛛</span>
+            <span class="price">11.5</span>
+          </div><div class="car-item">
+            <span class="name" title="阿萝">阿萝</span>
+            <span class="desc" title="至臻奶妈">至臻奶妈</span>
+            <span class="price">24.8</span>
+          </div><div class="car-item">
+            <span class="name" title="猫撞撞">猫撞撞</span>
+            <span class="desc" title="星守霞">星守霞</span>
+            <span class="price">25</span>
+          </div><div class="car-item">
+            <span class="name" title="理理">理理</span>
+            <span class="desc" title="净雪女警">净雪女警</span>
+            <span class="price">8.7</span>
+          </div><div class="car-item">
+            <span class="name" title="碗碗">碗碗</span>
+            <span class="desc" title="至臻阿卡丽">至臻阿卡丽</span>
+            <span class="price">28.5</span>
+          </div><div class="car-item">
+            <span class="name" title="小羽入">小羽入</span>
+            <span class="desc" title="泳池佐伊">泳池佐伊</span>
+            <span class="price">17</span>
+          </div><div class="car-item">
+            <span class="name" title="灯灯">灯灯</span>
+            <span class="desc" title="吴e凡兄妹">吴e凡兄妹</span>
+            <span class="price">41</span>
+          </div><div class="car-item">
+            <span class="name" title="阿斯">阿斯</span>
+            <span class="desc" title="玉桂狗腿腿">玉桂狗腿腿</span>
+            <span class="price">10.6</span>
+          </div><div class="car-item">
+            <span class="name" title="爱莉">爱莉</span>
+            <span class="desc" title="男刀凤女">男刀凤女</span>
+            <span class="price">1.21</span>
+          </div><div class="car-item">
+            <span class="name" title="理理">理理</span>
+            <span class="desc" title="魔女三人">魔女三人</span>
+            <span class="price">26</span>
+          </div><div class="car-item">
+            <span class="name" title="爱莉">爱莉</span>
+            <span class="desc" title="电婆">电婆</span>
+            <span class="price">2.92</span>
+          </div><div class="car-item">
+            <span class="name" title="霜奶">霜奶</span>
+            <span class="desc" title="冰奶输入法">冰奶输入法</span>
+            <span class="price">15.2</span>
+          </div><div class="car-item">
+            <span class="name" title="空折">空折</span>
+            <span class="desc" title="魔女蜘蛛">魔女蜘蛛</span>
+            <span class="price">26</span>
+          </div><div class="car-item">
+            <span class="name" title="阿果">阿果</span>
+            <span class="desc" title="冰奶">冰奶</span>
+            <span class="price">21</span>
+          </div><div class="car-item">
+            <span class="name" title="milki">milki</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">17.4</span>
+          </div><div class="car-item">
+            <span class="name" title="穷兔">穷兔</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">17.86</span>
+          </div><div class="car-item">
+            <span class="name" title="不知道">不知道</span>
+            <span class="desc" title="jk胡桃输入法">jk胡桃输入法</span>
+            <span class="price">8</span>
+          </div><div class="car-item">
+            <span class="name" title="猫撞撞">猫撞撞</span>
+            <span class="desc" title="情风">情风</span>
+            <span class="price">18.1</span>
+          </div><div class="car-item">
+            <span class="name" title="猫撞撞">猫撞撞</span>
+            <span class="desc" title="净雪阿狸">净雪阿狸</span>
+            <span class="price">10.4</span>
+          </div><div class="car-item">
+            <span class="name" title="大鱼">大鱼</span>
+            <span class="desc" title="岳山胡桃">岳山胡桃</span>
+            <span class="price">23.03</span>
+          </div><div class="car-item">
+            <span class="name" title="灯年">灯年</span>
+            <span class="desc" title="遣唐使胡桃">遣唐使胡桃</span>
+            <span class="price">16</span>
+          </div><div class="car-item">
+            <span class="name" title="水辰">水辰</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">22.32</span>
+          </div><div class="car-item">
+            <span class="name" title="梦秦">梦秦</span>
+            <span class="desc" title="女警">女警</span>
+            <span class="price">13</span>
+          </div><div class="car-item">
+            <span class="name" title="雾日沉">雾日沉</span>
+            <span class="desc" title="球女">球女</span>
+            <span class="price">28</span>
+          </div><div class="car-item">
+            <span class="name" title="片片">片片</span>
+            <span class="desc" title="睡衣奶妈">睡衣奶妈</span>
+            <span class="price">15.8</span>
+          </div><div class="car-item">
+            <span class="name" title="14">14</span>
+            <span class="desc" title="格温原皮">格温原皮</span>
+            <span class="price">20</span>
+          </div><div class="car-item">
+            <span class="name" title="维安">维安</span>
+            <span class="desc" title="玉剑娜美">玉剑娜美</span>
+            <span class="price">16</span>
+          </div><div class="car-item">
+            <span class="name" title="kiyo">kiyo</span>
+            <span class="desc" title="睡衣璐璐">睡衣璐璐</span>
+            <span class="price">19.2</span>
+          </div><div class="car-item">
+            <span class="name" title="霍霍">霍霍</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">12.5</span>
+          </div><div class="car-item">
+            <span class="name" title="白昼">白昼</span>
+            <span class="desc" title="小八">小八</span>
+            <span class="price">4.84</span>
+          </div><div class="car-item">
+            <span class="name" title="茶也子">茶也子</span>
+            <span class="desc" title="春桃">春桃</span>
+            <span class="price">23.84</span>
+          </div><div class="car-item">
+            <span class="name" title="GloriAsh">GloriAsh</span>
+            <span class="desc" title="第四波">第四波</span>
+            <span class="price">20</span>
+          </div><div class="car-item">
+            <span class="name" title="卷月">卷月</span>
+            <span class="desc" title="格温">格温</span>
+            <span class="price">12.8</span>
+          </div><div class="car-item">
+            <span class="name" title="小飞兔">小飞兔</span>
+            <span class="desc" title="ez悠米">ez悠米</span>
+            <span class="price">13.2</span>
+          </div><div class="car-item">
+            <span class="name" title="霜奶仙">霜奶仙</span>
+            <span class="desc" title="悠米输入法">悠米输入法</span>
+            <span class="price">19</span>
+          </div><div class="car-item">
+            <span class="name" title="青栾">青栾</span>
+            <span class="desc" title="顾清寒">顾清寒</span>
+            <span class="price">12.34</span>
+          </div><div class="car-item">
+            <span class="name" title="朝夕">朝夕</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">15.96</span>
+          </div><div class="car-item">
+            <span class="name" title="GloriAsh">GloriAsh</span>
+            <span class="desc" title="第三波">第三波</span>
+            <span class="price">20</span>
+          </div><div class="car-item">
+            <span class="name" title="小羽入">小羽入</span>
+            <span class="desc" title="edg猫">edg猫</span>
+            <span class="price">18</span>
+          </div><div class="car-item">
+            <span class="name" title="饱嗝">饱嗝</span>
+            <span class="desc" title="格温">格温</span>
+            <span class="price">20.8</span>
+          </div><div class="car-item">
+            <span class="name" title="胖橘">胖橘</span>
+            <span class="desc" title="凯琴">凯琴</span>
+            <span class="price">31</span>
+          </div><div class="car-item">
+            <span class="name" title="理理">理理</span>
+            <span class="desc" title="霞洛">霞洛</span>
+            <span class="price">20.2</span>
+          </div><div class="car-item">
+            <span class="name" title="空折">空折</span>
+            <span class="desc" title="冰奶">冰奶</span>
+            <span class="price">30.8</span>
+          </div><div class="car-item">
+            <span class="name" title="桂鱼熊">桂鱼熊</span>
+            <span class="desc" title="金克斯">金克斯</span>
+            <span class="price">28</span>
+          </div><div class="car-item">
+            <span class="name" title="维安">维安</span>
+            <span class="desc" title="光明霞">光明霞</span>
+            <span class="price">19</span>
+          </div><div class="car-item">
+            <span class="name" title="14">14</span>
+            <span class="desc" title="卡莎">卡莎</span>
+            <span class="price">26</span>
+          </div><div class="car-item">
+            <span class="name" title="鱼骨头">鱼骨头</span>
+            <span class="desc" title="春晖拉克丝">春晖拉克丝</span>
+            <span class="price">9.2</span>
+          </div><div class="car-item">
+            <span class="name" title="胖橘">胖橘</span>
+            <span class="desc" title="吴e凡奶妈qq人">吴e凡奶妈qq人</span>
+            <span class="price">6.6</span>
+          </div><div class="car-item">
+            <span class="name" title="良良">良良</span>
+            <span class="desc" title="顾时夜">顾时夜</span>
+            <span class="price">11.6</span>
+          </div><div class="car-item">
+            <span class="name" title="小屁">小屁</span>
+            <span class="desc" title="jk胡桃">jk胡桃</span>
+            <span class="price">14.14</span>
+          </div><div class="car-item">
+            <span class="name" title="云知弦">云知弦</span>
+            <span class="desc" title="春桃笑胡桃">春桃笑胡桃</span>
+            <span class="price">13.12</span>
+          </div><div class="car-item">
+            <span class="name" title="大鱼">大鱼</span>
+            <span class="desc" title="顾清寒">顾清寒</span>
+            <span class="price">18.64</span>
+          </div><div class="car-item">
+            <span class="name" title="三川">三川</span>
+            <span class="desc" title="无尘狐狸">无尘狐狸</span>
+            <span class="price">11</span>
+          </div><div class="car-item">
+            <span class="name" title="14">14</span>
+            <span class="desc" title="女警">女警</span>
+            <span class="price">25</span>
+          </div><div class="car-item">
+            <span class="name" title="686">686</span>
+            <span class="desc" title="新年">新年</span>
+            <span class="price">15.5</span>
+          </div><div class="car-item">
+            <span class="name" title="阿果">阿果</span>
+            <span class="desc" title="情人节蜘蛛">情人节蜘蛛</span>
+            <span class="price">24.5</span>
+          </div><div class="car-item">
+            <span class="name" title="胖橘">胖橘</span>
+            <span class="desc" title="吴e凡奶妈">吴e凡奶妈</span>
+            <span class="price">33</span>
+          </div><div class="car-item">
+            <span class="name" title="雾日沉">雾日沉</span>
+            <span class="desc" title="小蛋糕楚雨荨">小蛋糕楚雨荨</span>
+            <span class="price">8.4</span>
+          </div><div class="car-item">
+            <span class="name" title="胖橘">胖橘</span>
+            <span class="desc" title="黄毛+猫猫">黄毛+猫猫</span>
+            <span class="price">33</span>
+          </div><div class="car-item">
+            <span class="name" title="雾日沉">雾日沉</span>
+            <span class="desc" title="阿狸">阿狸</span>
+            <span class="price">7.2</span>
+          </div><div class="car-item">
+            <span class="name" title="饱嗝">饱嗝</span>
+            <span class="desc" title="卡莎">卡莎</span>
+            <span class="price">20.8</span>
+          </div><div class="car-item">
+            <span class="name" title="灯灯">灯灯</span>
+            <span class="desc" title="永恩阿狸">永恩阿狸</span>
+            <span class="price">52</span>
+          </div><div class="car-item">
+            <span class="name" title="东山">东山</span>
+            <span class="desc" title="永恩阿狸">永恩阿狸</span>
+            <span class="price">23.5</span>
+          </div><div class="car-item">
+            <span class="name" title="胖橘">胖橘</span>
+            <span class="desc" title="霞洛">霞洛</span>
+            <span class="price">35</span>
+          </div><div class="car-item">
+            <span class="name" title="良良">良良</span>
+            <span class="desc" title="易遇">易遇</span>
+            <span class="price">11.6</span>
+          </div><div class="car-item">
+            <span class="name" title="良良">良良</span>
+            <span class="desc" title="夏萧因">夏萧因</span>
+            <span class="price">11.6</span>
+          </div><div class="car-item">
+            <span class="name" title="罐头">罐头</span>
+            <span class="desc" title="火男胡桃">火男胡桃</span>
+            <span class="price">10.62</span>
+          </div><div class="car-item">
+            <span class="name" title="安戈">安戈</span>
+            <span class="desc" title="唐风胡桃">唐风胡桃</span>
+            <span class="price">10.5</span>
+          </div><div class="car-item">
+            <span class="name" title="时荷">时荷</span>
+            <span class="desc" title="殷紫萍">殷紫萍</span>
+            <span class="price">13.86</span>
+          </div><div class="car-item">
+            <span class="name" title="槿十">槿十</span>
+            <span class="desc" title="小舞胡桃">小舞胡桃</span>
+            <span class="price">6.09</span>
+          </div><div class="car-item">
+            <span class="name" title="团子">团子</span>
+            <span class="desc" title="殷紫萍">殷紫萍</span>
+            <span class="price">19.74</span>
+          </div><div class="car-item">
+            <span class="name" title="夏沫">夏沫</span>
+            <span class="desc" title="胡桃横插">胡桃横插</span>
+            <span class="price">29.23</span>
+          </div><div class="car-item">
+            <span class="name" title="莽莽子">莽莽子</span>
+            <span class="desc" title="顾清寒">顾清寒</span>
+            <span class="price">17.67</span>
+          </div><div class="car-item">
+            <span class="name" title="不知道">不知道</span>
+            <span class="desc" title="永恩阿狸">永恩阿狸</span>
+            <span class="price">28.48</span>
+          </div><div class="car-item">
+            <span class="name" title="渺星">渺星</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">8</span>
+          </div><div class="car-item">
+            <span class="name" title="？">？</span>
+            <span class="desc" title="佐伊">佐伊</span>
+            <span class="price">21</span>
+          </div><div class="car-item">
+            <span class="name" title="一等良田">一等良田</span>
+            <span class="desc" title="冰雪节璐璐">冰雪节璐璐</span>
+            <span class="price">17.5</span>
+          </div><div class="car-item">
+            <span class="name" title="胖橘">胖橘</span>
+            <span class="desc" title="永恩阿狸">永恩阿狸</span>
+            <span class="price">30.8</span>
+          </div><div class="car-item">
+            <span class="name" title="片片">片片</span>
+            <span class="desc" title="edg猫">edg猫</span>
+            <span class="price">13.3</span>
+          </div><div class="car-item">
+            <span class="name" title="小羽入">小羽入</span>
+            <span class="desc" title="奶妈">奶妈</span>
+            <span class="price">23.5</span>
+          </div><div class="car-item">
+            <span class="name" title="片片">片片</span>
+            <span class="desc" title="咖啡璐璐">咖啡璐璐</span>
+            <span class="price">15.8</span>
+          </div><div class="car-item">
+            <span class="name" title="？">？</span>
+            <span class="desc" title="龙风">龙风</span>
+            <span class="price">20</span>
+          </div><div class="car-item">
+            <span class="name" title="维安">维安</span>
+            <span class="desc" title="奶妈">奶妈</span>
+            <span class="price">15.8</span>
+          </div><div class="car-item">
+            <span class="name" title="？">？</span>
+            <span class="desc" title="阿狸">阿狸</span>
+            <span class="price">22.13</span>
+          </div><div class="car-item">
+            <span class="name" title="686">686</span>
+            <span class="desc" title="悠米">悠米</span>
+            <span class="price">28</span>
+          </div><div class="car-item">
+            <span class="name" title="胖橘">胖橘</span>
+            <span class="desc" title="球女+劫">球女+劫</span>
+            <span class="price">30.8</span>
+          </div><div class="car-item">
+            <span class="name" title="小羽入">小羽入</span>
+            <span class="desc" title="凯隐琴女">凯隐琴女</span>
+            <span class="price">22.5</span>
+          </div><div class="car-item">
+            <span class="name" title="香菜">香菜</span>
+            <span class="desc" title="EFLS兄妹">EFLS兄妹</span>
+            <span class="price">16</span>
+          </div><div class="car-item">
+            <span class="name" title="阿拉伯">阿拉伯</span>
+            <span class="desc" title="顾时夜">顾时夜</span>
+            <span class="price">17</span>
+          </div><div class="car-item">
+            <span class="name" title="小羊">小羊</span>
+            <span class="desc" title="顾清寒">顾清寒</span>
+            <span class="price">20</span>
+          </div><div class="car-item">
+            <span class="name" title="凤栖">凤栖</span>
+            <span class="desc" title="顾时夜">顾时夜</span>
+            <span class="price">58</span>
+          </div><div class="car-item">
+            <span class="name" title="饱嗝">饱嗝</span>
+            <span class="desc" title="火男胡桃">火男胡桃</span>
+            <span class="price">30.8</span>
+          </div><div class="car-item">
+            <span class="name" title="韶华">韶华</span>
+            <span class="desc" title="水娘">水娘</span>
+            <span class="price">12.29</span>
+          </div><div class="car-item">
+            <span class="name" title="胖橘">胖橘</span>
+            <span class="desc" title="阿卡丽卡莎">阿卡丽卡莎</span>
+            <span class="price">30.8</span>
+          </div><div class="car-item">
+            <span class="name" title="春日青">春日青</span>
+            <span class="desc" title="玉剑琴女">玉剑琴女</span>
+            <span class="price">23.3</span>
+          </div><div class="car-item">
+            <span class="name" title="686">686</span>
+            <span class="desc" title="金克斯璐璐">金克斯璐璐</span>
+            <span class="price">17.2</span>
+          </div><div class="car-item">
+            <span class="name" title="酸奶">酸奶</span>
+            <span class="desc" title="璐璐">璐璐</span>
+            <span class="price">13.3</span>
+          </div><div class="car-item">
+            <span class="name" title="空折">空折</span>
+            <span class="desc" title="娜美">娜美</span>
+            <span class="price">33.7</span>
+          </div><div class="car-item">
+            <span class="name" title="东山">东山</span>
+            <span class="desc" title="霞洛">霞洛</span>
+            <span class="price">27.1</span>
+          </div><div class="car-item">
+            <span class="name" title="空折">空折</span>
+            <span class="desc" title="女警">女警</span>
+            <span class="price">25.8</span>
+          </div><div class="car-item">
+            <span class="name" title="空折">空折</span>
+            <span class="desc" title="edg猫">edg猫</span>
+            <span class="price">20.8</span>
+          </div><div class="car-item">
+            <span class="name" title="理理">理理</span>
+            <span class="desc" title="璐璐">璐璐</span>
+            <span class="price">8.8</span>
+          </div><div class="car-item">
+            <span class="name" title="葵酉">葵酉</span>
+            <span class="desc" title="卡莎">卡莎</span>
+            <span class="price">21.5</span>
+          </div><div class="car-item">
+            <span class="name" title="饱嗝">饱嗝</span>
+            <span class="desc" title="奶妈">奶妈</span>
+            <span class="price">20.8</span>
+          </div><div class="car-item">
+            <span class="name" title="雾日沉">雾日沉</span>
+            <span class="desc" title="格温伊苏尔德">格温伊苏尔德</span>
+            <span class="price">11</span>
+          </div><div class="car-item">
+            <span class="name" title="雾日沉">雾日沉</span>
+            <span class="desc" title="凯隐琴女">凯隐琴女</span>
+            <span class="price">6.8</span>
+          </div><div class="car-item">
+            <span class="name" title="小鹿">小鹿</span>
+            <span class="desc" title="狗头猫猫">狗头猫猫</span>
+            <span class="price">21</span>
+          </div><div class="car-item">
+            <span class="name" title="梦秦">梦秦</span>
+            <span class="desc" title="玉剑奶妈">玉剑奶妈</span>
+            <span class="price">13</span>
+          </div><div class="car-item">
+            <span class="name" title="豆奶">豆奶</span>
+            <span class="desc" title="魔女阿狸">魔女阿狸</span>
+            <span class="price">15.5</span>
+          </div><div class="car-item">
+            <span class="name" title="葵酉">葵酉</span>
+            <span class="desc" title="女枪">女枪</span>
+            <span class="price">25</span>
+          </div><div class="car-item">
+            <span class="name" title="猫玖">猫玖</span>
+            <span class="desc" title="edg吴亦凡兄妹">edg吴亦凡兄妹</span>
+            <span class="price">12.5</span>
+          </div><div class="car-item">
+            <span class="name" title="686">686</span>
+            <span class="desc" title="龙琴">龙琴</span>
+            <span class="price">7.6</span>
+          </div><div class="car-item">
+            <span class="name" title="片片">片片</span>
+            <span class="desc" title="娜美">娜美</span>
+            <span class="price">15.8</span>
+          </div><div class="car-item">
+            <span class="name" title="理理">理理</span>
+            <span class="desc" title="金克斯璐璐">金克斯璐璐</span>
+            <span class="price">20.5</span>
+          </div><div class="car-item">
+            <span class="name" title="胖橘">胖橘</span>
+            <span class="desc" title="ez拉克丝">ez拉克丝</span>
+            <span class="price">33</span>
+          </div><div class="car-item">
+            <span class="name" title="小羽入">小羽入</span>
+            <span class="desc" title="格温">格温</span>
+            <span class="price">17.5</span>
+          </div><div class="car-item">
+            <span class="name" title="梦秦">梦秦</span>
+            <span class="desc" title="玉剑奶妈">玉剑奶妈</span>
+            <span class="price">13</span>
+          </div><div class="car-item">
+            <span class="name" title="尸体">尸体</span>
+            <span class="desc" title="永恩阿狸">永恩阿狸</span>
+            <span class="price">52.8</span>
+          </div><div class="car-item">
+            <span class="name" title="铱铱">铱铱</span>
+            <span class="desc" title="女警">女警</span>
+            <span class="price">26</span>
+          </div><div class="car-item">
+            <span class="name" title="糖">糖</span>
+            <span class="desc" title="edg猫">edg猫</span>
+            <span class="price">14.8</span>
+          </div><div class="car-item">
+            <span class="name" title="糖">糖</span>
+            <span class="desc" title="星守璐璐">星守璐璐</span>
+            <span class="price">14.8</span>
+          </div><div class="car-item">
+            <span class="name" title="理理">理理</span>
+            <span class="desc" title="小樱知世">小樱知世</span>
+            <span class="price">20</span>
+          </div><div class="car-item">
+            <span class="name" title="阿果">阿果</span>
+            <span class="desc" title="黎明使者奶妈">黎明使者奶妈</span>
+            <span class="price">20.8</span>
+          </div><div class="car-item">
+            <span class="name" title="杀蓝">杀蓝</span>
+            <span class="desc" title="拉克丝">拉克丝</span>
+            <span class="price">30.8</span>
+          </div><div class="car-item">
+            <span class="name" title="阿宿">阿宿</span>
+            <span class="desc" title="岳山胡桃">岳山胡桃</span>
+            <span class="price">14.8</span>
+          </div><div class="car-item">
+            <span class="name" title="白昼">白昼</span>
+            <span class="desc" title="乌萨奇qq人">乌萨奇qq人</span>
+            <span class="price">4.27</span>
+          </div><div class="car-item">
+            <span class="name" title="大鱼">大鱼</span>
+            <span class="desc" title="宁红夜">宁红夜</span>
+            <span class="price">16.68</span>
+          </div><div class="car-item">
+            <span class="name" title="杀蓝">杀蓝</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">27.97</span>
+          </div><div class="car-item">
+            <span class="name" title="石榴">石榴</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">16.17</span>
+          </div><div class="car-item">
+            <span class="name" title="草莓小面包">草莓小面包</span>
+            <span class="desc" title="黄桃">黄桃</span>
+            <span class="price">9.88</span>
+          </div><div class="car-item">
+            <span class="name" title="夏夏">夏夏</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">13</span>
+          </div><div class="car-item">
+            <span class="name" title="韶华">韶华</span>
+            <span class="desc" title="火女">火女</span>
+            <span class="price">11.34</span>
+          </div><div class="car-item">
+            <span class="name" title="神晓">神晓</span>
+            <span class="desc" title="尘桃">尘桃</span>
+            <span class="price">27.05</span>
+          </div><div class="car-item">
+            <span class="name" title="白糖酥饼">白糖酥饼</span>
+            <span class="desc" title="殷紫萍">殷紫萍</span>
+            <span class="price">21.57</span>
+          </div><div class="car-item">
+            <span class="name" title="青定">青定</span>
+            <span class="desc" title="胡桃半身尾款">胡桃半身尾款</span>
+            <span class="price">7.85</span>
+          </div><div class="car-item">
+            <span class="name" title="chic">chic</span>
+            <span class="desc" title="火女">火女</span>
+            <span class="price">13.79</span>
+          </div><div class="car-item">
+            <span class="name" title="莳荷">莳荷</span>
+            <span class="desc" title="小舞胡桃">小舞胡桃</span>
+            <span class="price">15.07</span>
+          </div><div class="car-item">
+            <span class="name" title="聆瞳">聆瞳</span>
+            <span class="desc" title="沈妙">沈妙</span>
+            <span class="price">12</span>
+          </div><div class="car-item">
+            <span class="name" title="chic">chic</span>
+            <span class="desc" title="寒烟素顾清寒">寒烟素顾清寒</span>
+            <span class="price">14.34</span>
+          </div><div class="car-item">
+            <span class="name" title="chic">chic</span>
+            <span class="desc" title="香雪顾清寒">香雪顾清寒</span>
+            <span class="price">15.05</span>
+          </div><div class="car-item">
+            <span class="name" title="渺车">渺车</span>
+            <span class="desc" title="樱桃定金">樱桃定金</span>
+            <span class="price">10.47</span>
+          </div><div class="car-item">
+            <span class="name" title="肉末茄子">肉末茄子</span>
+            <span class="desc" title="胡桃">胡桃</span>
+            <span class="price">14.75</span>
+          </div><div class="car-item">
+            <span class="name" title="不知道">不知道</span>
+            <span class="desc" title="殷紫萍">殷紫萍</span>
+            <span class="price">11.2</span>
+          </div><div class="car-item">
+            <span class="name" title="可可">可可</span>
+            <span class="desc" title="日道桃">日道桃</span>
+            <span class="price">16.45</span>
+          </div><div class="car-item">
+            <span class="name" title="小喇喇">小喇喇</span>
+            <span class="desc" title="岳桃">岳桃</span>
+            <span class="price">32</span>
+          </div><div class="car-item">
+            <span class="name" title="小莲">小莲</span>
+            <span class="desc" title="胡桃红皮">胡桃红皮</span>
+            <span class="price">6.19</span>
+          </div><div class="car-item">
+            <span class="name" title="小羽入">小羽入</span>
+            <span class="desc" title="情人节女警">情人节女警</span>
+            <span class="price">16.5</span>
+          </div><div class="car-item">
+            <span class="name" title="维安">维安</span>
+            <span class="desc" title="情风">情风</span>
+            <span class="price">15.8</span>
+          </div><div class="car-item">
+            <span class="name" title="小羽入">小羽入</span>
+            <span class="desc" title="玉剑奶妈">玉剑奶妈</span>
+            <span class="price">29</span>
+          </div><div class="car-item">
+            <span class="name" title="豆奶">豆奶</span>
+            <span class="desc" title="格温">格温</span>
+            <span class="price">15.5</span>
+          </div><div class="car-item">
+            <span class="name" title="686">686</span>
+            <span class="desc" title="咖啡璐璐格温">咖啡璐璐格温</span>
+            <span class="price">8.8</span>
+          </div><div class="car-item">
+            <span class="name" title="686">686</span>
+            <span class="desc" title="ez拉克丝">ez拉克丝</span>
+            <span class="price">10</span>
+          </div><div class="car-item">
+            <span class="name" title="尾">尾</span>
+            <span class="desc" title="心理学家">心理学家</span>
+            <span class="price">13</span>
+          </div><div class="car-item">
+            <span class="name" title="允">允</span>
+            <span class="desc" title="胡桃3层不重叠">胡桃3层不重叠</span>
+            <span class="price">1.44</span>
+          </div><div class="car-item">
+            <span class="name" title="理理">理理</span>
+            <span class="desc" title="顾清寒">顾清寒</span>
+            <span class="price">12</span>
+          </div><div class="car-item">
+            <span class="name" title="寸谷">寸谷</span>
+            <span class="desc" title="火狗">火狗</span>
+            <span class="price">7.12</span>
+          </div><div class="car-item">
+            <span class="name" title="霍霍">霍霍</span>
+            <span class="desc" title="迦南">迦南</span>
+            <span class="price">14</span>
+          </div><div class="car-item">
+            <span class="name" title="小羽入">小羽入</span>
+            <span class="desc" title="吴亦凡奶妈">吴亦凡奶妈</span>
+            <span class="price">33.5</span>
+          </div><div class="car-item">
+            <span class="name" title="片片">片片</span>
+            <span class="desc" title="星守发条">星守发条</span>
+            <span class="price">19.8</span>
+          </div><div class="car-item">
+            <span class="name" title="小羽入">小羽入</span>
+            <span class="desc" title="卡莎">卡莎</span>
+            <span class="price">19.75</span>
+          </div><div class="car-item">
+            <span class="name" title="小梨子">小梨子</span>
+            <span class="desc" title="花仙子拉克丝">花仙子拉克丝</span>
+            <span class="price">17</span>
+          </div><div class="car-item">
+            <span class="name" title="也宜">也宜</span>
+            <span class="desc" title="ez拉克丝">ez拉克丝</span>
+            <span class="price">26</span>
+          </div><div class="car-item">
+            <span class="name" title="饱嗝">饱嗝</span>
+            <span class="desc" title="灵魂莲华吴亦凡兄妹">灵魂莲华吴亦凡兄妹</span>
+            <span class="price">31</span>
+          </div><div class="car-item">
+            <span class="name" title="小茄子">小茄子</span>
+            <span class="desc" title="玉玲珑红皮">玉玲珑红皮</span>
+            <span class="price">18.8</span>
+          </div><div class="car-item">
+            <span class="name" title="北齐后主">北齐后主</span>
+            <span class="desc" title="顾时夜">顾时夜</span>
+            <span class="price">20.8</span>
+          </div><div class="car-item">
+            <span class="name" title="霍霍">霍霍</span>
+            <span class="desc" title="sage">sage</span>
+            <span class="price">19.89</span>
+          </div><div class="car-item">
+            <span class="name" title="小羽入">小羽入</span>
+            <span class="desc" title="冰女胡桃">冰女胡桃</span>
+            <span class="price">34.4</span>
+          </div><div class="car-item">
+            <span class="name" title="小茄子">小茄子</span>
+            <span class="desc" title="殷紫萍冠军皮">殷紫萍冠军皮</span>
+            <span class="price">16.55</span>
+          </div><div class="car-item">
+            <span class="name" title="刀哥">刀哥</span>
+            <span class="desc" title="灵莲吴e凡兄妹">灵莲吴e凡兄妹</span>
+            <span class="price">31.5</span>
+          </div><div class="car-item">
+            <span class="name" title="小羽入">小羽入</span>
+            <span class="desc" title="拉露恩">拉露恩</span>
+            <span class="price">13.3</span>
+          </div><div class="car-item">
+            <span class="name" title="土豆">土豆</span>
+            <span class="desc" title="永恩阿狸">永恩阿狸</span>
+            <span class="price">59</span>
+          </div><div class="car-item">
+            <span class="name" title="芙猫猫">芙猫猫</span>
+            <span class="desc" title="咖啡甜心奶妈">咖啡甜心奶妈</span>
+            <span class="price">15.6</span>
+          </div><div class="car-item">
+            <span class="name" title="小梨子">小梨子</span>
+            <span class="desc" title="睡衣奶妈">睡衣奶妈</span>
+            <span class="price">15.5</span>
+          </div><div class="car-item">
+            <span class="name" title="小羽入">小羽入</span>
+            <span class="desc" title="永恩阿狸">永恩阿狸</span>
+            <span class="price">16</span>
+          </div><div class="car-item">
+            <span class="name" title="灯灯">灯灯</span>
+            <span class="desc" title="阿狸">阿狸</span>
+            <span class="price">25.8</span>
+          </div><div class="car-item">
+            <span class="name" title="胖橘">胖橘</span>
+            <span class="desc" title="青花瓷ezlux">青花瓷ezlux</span>
+            <span class="price">30.8</span>
+          </div><div class="car-item">
+            <span class="name" title="空折月">空折月</span>
+            <span class="desc" title="双子">双子</span>
+            <span class="price">30.8</span>
+          </div><div class="car-item">
+            <span class="name" title="梦秦">梦秦</span>
+            <span class="desc" title="kda卡莎">kda卡莎</span>
+            <span class="price">12.8</span>
+          </div></div></div>
+      <div class="tab-panel" id="mk-qita"><div class="door-grid"><div class="door-item"><span class="name">文夏直购打包 9.21</span><span class="price">19.8</span></div><div class="door-item"><span class="name">easy批量打标</span><span class="price">168</span></div><div class="door-item"><span class="name">cat批量+分类</span><span class="price">368</span></div><div class="door-item"><span class="name">meiyuan全套</span><span class="price">428</span></div><div class="door-item"><span class="name">月摘星扭蛋</span><span class="price">30</span></div><div class="door-item"><span class="name">今日宜扭蛋</span><span class="price">100</span></div><div class="door-item"><span class="name">不理猫扭蛋</span><span class="price">45</span></div><div class="door-item"><span class="name">蓝兔直购</span><span class="price">15</span></div></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 页面切换逻辑
+  const pageCover = document.getElementById('page-cover');
+  const pageMain = document.getElementById('page-main');
+  const pageBanxie = document.getElementById('page-banxie');
+  const pageSucai = document.getElementById('page-sucai');
+  const pageFengmian = document.getElementById('page-fengmian');
+  const pageDabiao = document.getElementById('page-dabiao');
+  const pageMenkan = document.getElementById('page-menkan');
+  const allPages = [pageCover, pageMain, pageBanxie, pageSucai, pageFengmian, pageDabiao, pageMenkan];
+
+  function switchPage(targetPage) {
+    allPages.forEach(p => p.classList.remove('active'));
+    targetPage.classList.add('active');
+    targetPage.scrollTop = 0;
+  }
+
+  pageCover.addEventListener('click', () => switchPage(pageMain));
+  document.getElementById('toCoverBtn').addEventListener('click', (e) => { e.stopPropagation(); switchPage(pageCover); });
+  document.getElementById('goToBanxie').addEventListener('click', (e) => { e.preventDefault(); switchPage(pageBanxie); });
+  document.getElementById('goToSucai').addEventListener('click', (e) => { e.preventDefault(); switchPage(pageSucai); });
+  document.getElementById('goToFengmian').addEventListener('click', (e) => { e.preventDefault(); switchPage(pageFengmian); });
+  document.getElementById('goToDabiao').addEventListener('click', (e) => { e.preventDefault(); switchPage(pageDabiao); });
+  document.getElementById('goToMenkan').addEventListener('click', (e) => { e.preventDefault(); switchPage(pageMenkan); });
+  
+  document.getElementById('toMainBtn1').addEventListener('click', () => switchPage(pageMain));
+  document.getElementById('toMainBtn2').addEventListener('click', () => switchPage(pageMain));
+  document.getElementById('toMainBtn3').addEventListener('click', () => switchPage(pageMain));
+  document.getElementById('toMainBtn4').addEventListener('click', () => switchPage(pageMain));
+  document.getElementById('toMainBtn5').addEventListener('click', () => switchPage(pageMain));
+
+  // 弹窗 & Toast 控制逻辑
+  const payModal = document.getElementById('payModal');
+  const payModalImg = document.getElementById('payModalImg');
+  const modalHint = document.getElementById('modalHint');
+  const toastMsg = document.getElementById('toastMsg');
+
+  function openModal(imgUrl, hintText) {
+    payModalImg.src = imgUrl;
+    modalHint.textContent = hintText;
+    payModal.classList.add('active');
+  }
+  
+  payModal.addEventListener('click', (e) => {
+    if(e.target === payModal || e.target.classList.contains('modal-hint')) {
+      payModal.classList.remove('active');
+    }
+  });
+
+  function showToast(text) {
+    toastMsg.textContent = text;
+    toastMsg.classList.add('active');
+    setTimeout(() => { toastMsg.classList.remove('active'); }, 3000);
+  }
+
+  // 全局绑定收款码按钮
+  document.addEventListener('click', (e) => {
+    if (e.target.classList.contains('pay-code-btn')) {
+      const imgUrl = e.target.dataset.img || (window.banxieData && window.banxieData.jianghu ? window.banxieData.jianghu.payImg : '');
+      openModal(imgUrl, '微信扫码付款');
+    }
+  });
+
+  // Tab 标签切换
+  document.querySelectorAll('.tab-btn[data-target]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const parentBoard = btn.closest('.sub-content');
+      parentBoard.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      parentBoard.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.target).classList.add('active');
+    });
+  });
+
+  // 数据加载与渲染
+  document.addEventListener("DOMContentLoaded", async () => {
+    try {
+      // ============ 1. 加载板写约字数据 ============
+      const banxieRes = await fetch('banxie.json');
+      window.banxieData = await banxieRes.json();
+
+      function renderBanxie(id, data) {
+        const container = document.getElementById(id);
+        let html = '';
+        
+        if (data.guideText) {
+          html += `
+            <div class="guide-collapse-wrapper" style="margin-bottom: 2rem; display: block;">
+              <div class="guide-content">
+                <div class="guide-item">
+                  <div class="guide-title">1. 笔刷粗细说明</div>
+                  <div class="guide-text">
+                    <button class="guide-btn-link" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/KqGl/1000X1000/%E5%86%99%E5%AD%97%E5%88%B7%E7%B2%97%E7%BB%86.png', '笔刷粗细示例')">【笔刷粗细说明】点我查看示例</button>
+                  </div>
+                </div>
+                <div class="guide-item">
+                  <div class="guide-title">2. 红线粗细说明</div>
+                  <div class="guide-text">
+                    <button class="guide-btn-link" onclick="openModal('https://s1.tupianyun.cn/autoupload/nj2md/20261108/a6bO/1000X1000/%E7%BA%A2%E7%BA%BF%E7%B2%97%E7%BB%86.png', '红线粗细示例')">【红线粗细说明】点我查看示例</button>
+                  </div>
+                </div>
+                <div class="guide-item">
+                  <div class="guide-title">3. 约单说明</div>
+                  <div class="guide-text">${data.guideText}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        if (data.desc) {
+          html += `<div class="section-note" style="text-align:center; margin-bottom: 2rem; color: var(--gold);">${data.desc}</div>`;
+        }
+
+        if (data.images && data.images.length > 0) {
+          html += `<div class="image-grid">`;
+          data.images.forEach(imgUrl => {
+            html += `<img src="${imgUrl}" class="example-img" alt="例图展示" onclick="openModal('${imgUrl}', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='<div class=\\'section-note\\' style=\\'text-align:center; padding: 2rem 0;\\'>图片加载失败</div>'">`;
+          });
+          html += `</div>`;
+        } else {
+          html += `<div class="section-note" style="text-align:center; padding: 2rem 0;">暂无例图</div>`;
+        }
+
+        if (data.payImg || (data.payLink && data.payLink !== "#") || (data.regLink && data.regLink !== "#")) {
+          html += `<div class="action-btns btn-row">`; // 添加 btn-row 确保并排
+          if (data.payImg) {
+            html += `<button class="action-btn pay-code-btn" data-img="${data.payImg}">查看微信收款码</button>`;
+          }
+          if (data.payLink && data.payLink !== "#") {
+            html += `<a href="${data.payLink}" target="_blank" class="action-btn">微信支付</a>`;
+          }
+          if (data.regLink && data.regLink !== "#") {
+            html += `<a href="${data.regLink}" target="_blank" class="action-btn secondary">点此登记</a>`;
+          }
+          html += `</div>`;
+        }
+
+        container.innerHTML = html;
+      }
+
+      renderBanxie('bx-jianghu', window.banxieData.jianghu);
+      renderBanxie('bx-zhengchang', window.banxieData.zhengchang);
+      renderBanxie('bx-hengban', window.banxieData.hengban);
+      renderBanxie('bx-renjian', window.banxieData.renjian);
+      renderBanxie('bx-oc', window.banxieData.oc);
+      renderBanxie('bx-qiansi', window.banxieData.qiansi);
+      renderBanxie('bx-teshu', window.banxieData.teshu);
+      renderBanxie('bx-lianbi', window.banxieData.lianbi);
+      renderBanxie('bx-fengge', window.banxieData.fengge);
+      renderBanxie('bx-manghe', window.banxieData.manghe);
+
+      // ============ 2. 加载素材贩售数据 ============
+      const sucaiRes = await fetch('sucai.json');
+      const sucaiData = await sucaiRes.json();
+
+      function renderMaterials(id, dataArr) {
+        const container = document.getElementById(id);
+        let html = '';
+        dataArr.forEach(item => {
+          html += `<div class="material-card">
+            <img src="${item.img}" alt="${item.name}" onclick="openModal('${item.img}', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='<div style=\\'padding:2rem; color:var(--muted); font-size:0.8rem;\\'>加载失败</div>'">
+            <div class="m-name">${item.name}</div>
+          </div>`;
+        });
+        container.innerHTML = html;
+      }
+      renderMaterials('grid-longterm', sucaiData.longterm);
+      renderMaterials('grid-yiyuangou', sucaiData.yiyuangou);
+      renderMaterials('grid-huochairen', sucaiData.huochairen);
+
+      // 渲染上新赠
+      document.getElementById('desc-shangxin').textContent = sucaiData.shangxin.desc;
+      let htmlShangxin = '';
+      sucaiData.shangxin.images.forEach(img => {
+        htmlShangxin += `<img src="${img}" class="example-img" onclick="openModal('${img}', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='<div class=\\'section-note\\' style=\\'text-align:center; padding: 2rem 0;\\'>图片加载失败</div>'">`;
+      });
+      document.getElementById('grid-shangxin').innerHTML = htmlShangxin;
+
+      // 配置素材区的付款码 & 提货按钮
+      const btnSucaiPay = document.getElementById('btn-sucai-pay');
+      btnSucaiPay.dataset.img = sucaiData.payImg; 
+
+      const btnQQ = document.getElementById('btn-qq');
+      btnQQ.href = sucaiData.qqLink;
+
+      const btnWeChat = document.getElementById('btn-wechat');
+      btnWeChat.addEventListener('click', () => {
+        navigator.clipboard.writeText(sucaiData.wechatId).then(() => {
+          showToast('已复制微信号，请切换至微信添加并提货');
+        }).catch(() => {
+          showToast('复制失败，请手动搜索：' + sucaiData.wechatId);
+        });
+      });
+
+
+      // ============ 3. 加载封面约单数据 ============
+      const fengmianRes = await fetch('fengmian.json');
+      const fengmianData = await fengmianRes.json();
+
+      // 渲染小红书链接
+      document.getElementById('fengmian-xhs-link').href = fengmianData.xhsLink;
+
+      // 渲染例图
+      let htmlFengmian = '';
+      fengmianData.images.forEach(img => {
+        htmlFengmian += `<img src="${img}" class="example-img" onclick="openModal('${img}', '点击空白处关闭，长按图片保存')" onerror="this.outerHTML='<div class=\\'section-note\\' style=\\'text-align:center; padding: 2rem 0;\\'>图片加载失败</div>'">`;
+      });
+      document.getElementById('grid-fengmian').innerHTML = htmlFengmian;
+
+      // 配置封面区的付款码 & 登记按钮
+      const btnFengmianPay = document.getElementById('btn-fengmian-pay');
+      btnFengmianPay.dataset.img = fengmianData.payImg;
+
+      const btnFengmianReg = document.getElementById('btn-fengmian-reg');
+      btnFengmianReg.href = fengmianData.regLink;
+
+      // ============ 4. 加载打标数据 ============
+      const dabiaoRes = await fetch('dabiao.json');
+      const dabiaoData = await dabiaoRes.json();
+      
+      function renderDabiaoList(id, dataArr) {
+        let html = '';
+        dataArr.forEach(item => html += `<li><span class="item-name">${item.name}</span><span class="item-price">${item.price}</span></li>`);
+        document.getElementById(id).innerHTML = html;
+      }
+      renderDabiaoList('list-hui', dabiaoData.hui);
+      renderDabiaoList('list-san', dabiaoData.san);
+      renderDabiaoList('list-biao', dabiaoData.biao);
+      renderDabiaoList('list-psd', dabiaoData.psd);
+
+      let htmlRunaway = '';
+      dabiaoData.renzhi.runaway.forEach(item => {
+        let style = item.name === "桂雨永会" ? 'style="border-color:rgba(255,255,255,0.1); background:rgba(255,255,255,0.02);"' : '';
+        let nameStyle = item.name === "桂雨永会" ? 'style="color:var(--muted); text-decoration:line-through;"' : '';
+        let noteStyle = item.name === "桂雨永会" ? 'style="color:var(--seal);"' : '';
+        htmlRunaway += `<div class="job-item runaway" ${style}>
+          <div class="name" ${nameStyle}>${item.name}</div>
+          <div class="note" ${noteStyle}>${item.note}</div>
+          ${item.subNote ? `<div class="note" style="color:var(--muted); font-size:0.75rem;">${item.subNote}</div>` : ''}
+        </div>`;
+      });
+      document.getElementById('grid-runaway').innerHTML = htmlRunaway;
+
+      let htmlCurrent = '';
+      dabiaoData.renzhi.current.forEach(item => {
+        htmlCurrent += `<div class="job-item">
+          <div class="name">${item.name}</div>
+          <div class="note">${item.note}</div>
+        </div>`;
+      });
+      document.getElementById('grid-current').innerHTML = htmlCurrent;
+
+      let htmlFinished = '';
+      dabiaoData.renzhi.finished.forEach(item => htmlFinished += `<div class="job-item"><div class="name">${item}</div></div>`);
+      document.getElementById('grid-finished').innerHTML = htmlFinished;
+
+      // ============ 5. 加载门槛数据 ============
+      const menkanRes = await fetch('menkan.json');
+      const menkanData = await menkanRes.json();
+
+      function renderDoor(id, dataArr) {
+        let html = '', total = 0;
+        dataArr.forEach(item => {
+          html += `<div class="door-item"><span class="name">${item[0]}</span><span class="price">${item[1]}</span></div>`;
+          total += item[1];
+        });
+        document.getElementById(id).querySelector('.door-grid').innerHTML = html;
+        return total;
+      }
+
+      function renderCar(id, dataArr) {
+        let html = '', total = 0;
+        dataArr.forEach(item => {
+          html += `<div class="car-item">
+            <span class="name" title="${item[0]}">${item[0]}</span>
+            <span class="desc" title="${item[1]}">${item[1]}</span>
+            <span class="price">${item[2]}</span>
+          </div>`;
+          total += item[2];
+        });
+        document.getElementById(id).querySelector('.car-grid').innerHTML = html;
+        return total;
+      }
+
+      const sumNianyong = renderDoor('mk-nianyong', menkanData.nianyong);
+      const sumTaohui = renderDoor('mk-taohui', menkanData.taohui);
+      const sumSucai = renderDoor('mk-sucai', menkanData.sucai);
+      const sumDingzhi = renderDoor('mk-dingzhi', menkanData.dingzhi);
+      const sumChegao = renderCar('mk-chegao', menkanData.chegao);
+      const sumQita = renderDoor('mk-qita', menkanData.qita);
+
+      document.getElementById('sum-nianyong').textContent = `¥${sumNianyong.toFixed(2)}`;
+      document.getElementById('sum-taohui').textContent = `¥${sumTaohui.toFixed(2)}`;
+      document.getElementById('sum-sucai').textContent = `¥${sumSucai.toFixed(2)}`;
+      document.getElementById('sum-dingzhi').textContent = `¥${sumDingzhi.toFixed(2)}`;
+      document.getElementById('sum-chegao').textContent = `¥${sumChegao.toFixed(2)}`;
+      document.getElementById('sum-qita').textContent = `¥${sumQita.toFixed(2)}`;
+
+      const grandTotal = sumNianyong + sumTaohui + sumSucai + sumDingzhi + sumChegao + sumQita;
+      document.getElementById('grand-total').textContent = `¥${grandTotal.toFixed(2)}`;
+
+    } catch (error) {
+      console.error("数据加载失败。请确保你在本地服务器（如 Live Server）或真实网站上运行，且 JSON 文件在同一目录。", error);
+    }
+  });
+</script>
+
+</body>
+</html>
