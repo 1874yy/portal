@@ -31,9 +31,16 @@
     "drink_wind": {
       "name": "喝西北风",
       "light": "none",
-      "temperature": "none",
-      "humidity": "none",
+      "temperature": "low",
+      "humidity": "low",
       "desc": "喝西北风：耐旱植物单价+10%，喜湿植物单价-10%；耐寒植物产量+10%，耐热植物产量-10%。"
+    },
+    "freezing_rain": {
+      "name": "小心冻雨",
+      "light": "none",
+      "temperature": "low",
+      "humidity": "high",
+      "desc": "小心冻雨：喜湿植物单价+10%，耐旱植物单价-10%；耐寒植物产量+10%，耐热植物产量-10%。"
     }
   },
   "crops": [
